@@ -3,93 +3,50 @@ namespace DebridLinkSharp;
 public static class DebridLinkErrors
 {
     // All
-
     public const string UnknownEndpoint = "unknowR";
-
     public const string InternalError = "internalError";
-
     public const string BadToken = "badToken";
-
     public const string BadArguments = "badArguments";
-
     public const string FloodDetected = "floodDetected";
-
     public const string FreeServerOverload = "freeServerOverload";
-
     public const string UnverifiedEmail = "unverifiedEmail";
-
     public const string BadId = "badId";
-
-    // Not in the table of the documentation, which has badId: the API answers badIds for an id of the wrong form.
     public const string BadIds = "badIds";
-
     public const string InfringingFile = "infringingFile";
-
     
     // Downloader
-
     public const string NotDebrid = "notDebrid";
-
     public const string HostNotValid = "hostNotValid";
-
     public const string FileNotFound = "fileNotFound";
-
     public const string FileNotAvailable = "fileNotAvailable";
-
     public const string BadFileUrl = "badFileUrl";
-
     public const string BadFilePassword = "badFilePassword";
-
     public const string NotFreeHost = "notFreeHost";
-
     public const string MaintenanceHost = "maintenanceHost";
-
     public const string MaxLink = "maxLink";
-
     public const string MaxLinkHost = "maxLinkHost";
-
     public const string MaxData = "maxData";
-
     public const string MaxDataHost = "maxDataHost";
-
     
     // Seedbox
-
     public const string NotAddTorrent = "notAddTorrent";
-
     public const string TorrentTooBig = "torrentTooBig";
-
     public const string MaxTorrent = "maxTorrent";
-
     public const string BadTorrentFile = "badTorrentFile";
-
     public const string MaxTransfer = "maxTransfer";
-
     
     // Oauth2
-
     public const string ServerError = "server_error";
-
     public const string AccessDenied = "access_denied";
-
     public const string AuthorizationPending = "authorization_pending";
-
     public const string UnsupportedGrantType = "unsupported_grant_type";
-
     public const string UnsupportedResponseType = "unsupported_response_type";
-
     public const string InvalidRequest = "invalid_request";
-
     public const string InvalidGrant = "invalid_grant";
-
     public const string InvalidScope = "invalid_scope";
-
     public const string InvalidRedirectUri = "invalid_redirect_uri";
-
     public const string ExpiredToken = "expired_token";
-
     public const string UnauthorizedClient = "unauthorized_client";
-
     public const string InvalidClient = "invalid_client";
 
     

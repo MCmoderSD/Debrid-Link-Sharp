@@ -13,7 +13,6 @@ internal sealed class DebridLinkHttp(HttpClient httpClient, string apiKey, Debri
         return answer.Value;
     }
 
-    // Like SendAsync, but also gives the pagination object of the answers that come in pages.
     public async Task<ApiAnswer> SendPagedAsync(HttpMethod method, string path, HttpContent? content, CancellationToken cancellationToken)
     {
         HttpStatusCode status;
@@ -121,5 +120,7 @@ internal sealed class DebridLinkHttp(HttpClient httpClient, string apiKey, Debri
     }
 }
 
-// The value of an answer, and the pagination object if the answer has one.
-internal readonly record struct ApiAnswer(JsonElement Value, JsonElement? Pagination);
+internal readonly record struct ApiAnswer(
+    JsonElement Value, 
+    JsonElement? Pagination
+);

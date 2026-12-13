@@ -111,7 +111,6 @@ public sealed class DownloaderApi
         var links = DebridLinkHttp.Deserialize(answer.Value, DebridLinkJsonContext.Default.DownloaderLinkArray, "a list of links");
         DebridLinkHttp.RequireNoNulls(links, "a list of links");
 
-        // Without a pagination object, everything is taken as one page.
         var pagination = answer.Pagination is { } element
             ? DebridLinkHttp.Deserialize(element, DebridLinkJsonContext.Default.PaginationDto, "the pagination")
             : new PaginationDto();
