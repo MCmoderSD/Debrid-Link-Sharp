@@ -7,6 +7,12 @@ namespace DebridLinkSharp.Api;
 
 public sealed class DownloaderApi
 {
+    // The most links per page that the API allows, so that ListAllAsync needs as few requests as possible.
+    private const int ListAllPerPage = 500;
+
+    // The ids of a removal go into the URL. An id has about 42 characters, so 100 of them stay below the 8 KB that many servers accept.
+    private const int RemoveAllBatchSize = 100;
+
     private readonly DebridLinkHttp _http;
 
     internal DownloaderApi(DebridLinkHttp http)
@@ -51,6 +57,47 @@ public sealed class DownloaderApi
     public Task<IReadOnlyList<string>> RemoveAsync(IEnumerable<string> ids, CancellationToken cancellationToken = default)
     {
         return RemoveCoreAsync(CheckIds(ids, nameof(ids), null), cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<DownloaderLink>> ListAllAsync(string? ip = null, CancellationToken cancellationToken = default)
+    {
+        var links = new List<DownloaderLink>();
+        var seen = new HashSet<string>();
+        var page = 0;
+
+        while (true)
+        {
+            var result = await ListAsync(page, ListAllPerPage, ip, null, cancellationToken).ConfigureAwait(false);
+
+            // A link added while we read moves down by one place, so it can come on two pages.
+            links.AddRange(result.Items.Where(link => seen.Add(link.Id)));
+
+            if (!result.HasNext)
+            {
+                return links;
+            }
+
+            if (result.Next <= page)
+            {
+                throw new DebridLinkServiceException(DebridLinkServiceError.InvalidResponse, $"Debrid-Link answered with page {result.Next} after page {page}.");
+            }
+
+            page = result.Next;
+        }
+    }
+
+    public async Task<IReadOnlyList<string>> RemoveAllAsync(CancellationToken cancellationToken = default)
+    {
+        // All ids first, then the removal: removing while we read would shift the pages.
+        var links = await ListAllAsync(null, cancellationToken).ConfigureAwait(false);
+        var removed = new List<string>(links.Count);
+
+        foreach (var batch in links.Select(link => link.Id).Chunk(RemoveAllBatchSize))
+        {
+            removed.AddRange(await RemoveAsync(batch, cancellationToken).ConfigureAwait(false));
+        }
+
+        return removed;
     }
 
     public Task<IReadOnlyList<DownloaderHost>> GetHostsAsync(IEnumerable<HostType>? types = null, CancellationToken cancellationToken = default)
