@@ -150,7 +150,22 @@ All exceptions derive from `DebridLinkException`. That class is `closed`: only t
 
 Invalid arguments are rejected before any request is sent.
 
-`DebridLinkErrors` has a constant for every error code of the documentation: the codes of all services, of Downloader, of Seedbox and of OAuth2.
+`DebridLinkErrors` has a constant for every error code of the documentation (All, Downloader, Seedbox and Oauth2), and every code has its own exception class that derives from `DebridLinkApiException`, for example `BadTokenException` or `MaxLinkException`. A code that this version does not know arrives as a plain `DebridLinkApiException`, so catch that one last. `BadIdsException` derives from `BadIdException`: the documentation has `badId`, the API answers `badIds`.
+
+```csharp
+try
+{
+    await client.Downloader.AddAsync(url);
+}
+catch (MaxLinkException)
+{
+    // The daily link limit is reached.
+}
+catch (DebridLinkApiException ex)
+{
+    // Any other error of the API. ex.ErrorCode tells which.
+}
+```
 
 ## Examples
 

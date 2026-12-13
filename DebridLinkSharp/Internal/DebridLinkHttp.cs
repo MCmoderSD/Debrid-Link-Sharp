@@ -116,7 +116,7 @@ internal sealed class DebridLinkHttp(HttpClient httpClient, string apiKey, Debri
                 ? error.GetString()
                 : null;
 
-            throw new DebridLinkApiException(code ?? $"http{(int)status}", status);
+            throw DebridLinkApiException.Create(code ?? $"http{(int)status}", status);
         }
     }
 }
