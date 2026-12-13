@@ -7,10 +7,7 @@ namespace DebridLinkSharp.Api;
 
 public sealed class DownloaderApi
 {
-    // The most links per page that the API allows, so that ListAllAsync needs as few requests as possible.
     private const int ListAllPerPage = 500;
-
-    // Many servers refuse a request line over 8 KB. shortcut: only the path after the base URL is counted, so a base URL with a long path needs a smaller value.
     private const int MaxRemovePathLength = 8000;
 
     private readonly DebridLinkHttp _http;
@@ -69,7 +66,6 @@ public sealed class DownloaderApi
         {
             var result = await ListAsync(page, ListAllPerPage, ip, null, cancellationToken).ConfigureAwait(false);
 
-            // A link added while we read moves down by one place, so it can come on two pages.
             links.AddRange(result.Items.Where(link => seen.Add(link.Id)));
 
             if (!result.HasNext)
@@ -88,7 +84,6 @@ public sealed class DownloaderApi
 
     public async Task<IReadOnlyList<string>> RemoveAllAsync(CancellationToken cancellationToken = default)
     {
-        // All ids first, then the removal: removing while we read would shift the pages.
         var links = await ListAllAsync(null, cancellationToken).ConfigureAwait(false);
         var removed = new List<string>(links.Count);
 
