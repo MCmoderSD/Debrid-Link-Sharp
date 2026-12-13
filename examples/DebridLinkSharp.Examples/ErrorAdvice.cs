@@ -15,6 +15,7 @@ internal static class ErrorAdvice
     // The API answered with an error. ErrorCode tells which one, DebridLinkErrors lists the known codes.
     private static string Advice(DebridLinkApiException ex) => ex.ErrorCode switch
     {
+        // All
         DebridLinkErrors.UnknownEndpoint => "The API does not know this endpoint. The library may be out of date.",
         DebridLinkErrors.InternalError => "Debrid-Link had an internal error. Try again later.",
         DebridLinkErrors.BadToken => "The API key is invalid or expired. Create a new one.",
@@ -24,6 +25,8 @@ internal static class ErrorAdvice
         DebridLinkErrors.UnverifiedEmail => "Verify the e-mail address of the account first, or upgrade to premium.",
         DebridLinkErrors.BadId or DebridLinkErrors.BadIds => "An id is not valid. Use the ids of the links from the list.",
         DebridLinkErrors.InfringingFile => "The file is unavailable for legal reasons.",
+
+        // Downloader
         DebridLinkErrors.NotDebrid => "Debrid-Link could not generate a download link. Try again later.",
         DebridLinkErrors.HostNotValid => "Debrid-Link does not support this host.",
         DebridLinkErrors.FileNotFound => "The file is gone from the host.",
@@ -34,11 +37,15 @@ internal static class ErrorAdvice
         DebridLinkErrors.MaintenanceHost => "The host is under maintenance. Try again later.",
         DebridLinkErrors.MaxLink or DebridLinkErrors.MaxLinkHost => "The daily link limit is reached.",
         DebridLinkErrors.MaxData or DebridLinkErrors.MaxDataHost => "The daily data limit is reached.",
+
+        // Seedbox
         DebridLinkErrors.NotAddTorrent => "Debrid-Link could not add the torrent. Check it and try again.",
         DebridLinkErrors.TorrentTooBig => "The torrent is too big or has too many files.",
         DebridLinkErrors.MaxTorrent => "The limit of new torrents is reached.",
         DebridLinkErrors.BadTorrentFile => "The torrent file is not valid. Check the file.",
         DebridLinkErrors.MaxTransfer => "Too many torrents are transferring at once. Wait until one is done.",
+
+        // Oauth2
         DebridLinkErrors.ServerError => "The authorization server had an error. Try again later.",
         DebridLinkErrors.AccessDenied => "The user or the app is not allowed to use this resource.",
         DebridLinkErrors.AuthorizationPending => "The user has not authorized the device yet. Keep polling.",

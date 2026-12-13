@@ -2,7 +2,7 @@ namespace DebridLinkSharp;
 
 public static class DebridLinkErrors
 {
-    // All services
+    // All
 
     public const string UnknownEndpoint = "unknowR";
 
@@ -20,6 +20,7 @@ public static class DebridLinkErrors
 
     public const string BadId = "badId";
 
+    // Not in the table of the documentation, which has badId: the API answers badIds for an id of the wrong form.
     public const string BadIds = "badIds";
 
     public const string InfringingFile = "infringingFile";
@@ -96,6 +97,7 @@ public static class DebridLinkErrors
     {
         return errorCode switch
         {
+            // All
             UnknownEndpoint => "Unknown API endpoint.",
             InternalError => "An internal error occurred, please retry later.",
             BadToken => "The API key or access token is invalid or expired.",
@@ -105,6 +107,8 @@ public static class DebridLinkErrors
             UnverifiedEmail => "A free account has to verify its email address first.",
             BadId or BadIds => "The provided ID(s) are invalid.",
             InfringingFile => "The file is unavailable for legal reasons.",
+
+            // Downloader
             NotDebrid => "Unable to generate a download link for this link, please retry later.",
             HostNotValid => "This host or domain is not supported.",
             FileNotFound => "The file was not found on the host.",
@@ -117,11 +121,15 @@ public static class DebridLinkErrors
             MaxLinkHost => "The daily link limit for this host is reached.",
             MaxData => "The daily data limit is reached.",
             MaxDataHost => "The daily data limit for this host is reached.",
+
+            // Seedbox
             NotAddTorrent => "The torrent could not be added.",
             TorrentTooBig => "The torrent is too big or has too many files.",
             MaxTorrent => "The maximum number of new torrents is reached.",
             BadTorrentFile => "The torrent file is invalid.",
             MaxTransfer => "The limit of simultaneous torrent transfers is reached.",
+
+            // Oauth2
             ServerError => "The server encountered an unexpected error, please retry later.",
             AccessDenied => "The user or the app does not have enough permission for this resource.",
             AuthorizationPending => "The authorization request is still pending.",
