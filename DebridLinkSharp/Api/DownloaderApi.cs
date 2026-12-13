@@ -10,8 +10,8 @@ public sealed class DownloaderApi
     // The most links per page that the API allows, so that ListAllAsync needs as few requests as possible.
     private const int ListAllPerPage = 500;
 
-    // The ids of a removal go into the URL. An id has about 42 characters, so 100 of them stay below the 8 KB that many servers accept.
-    private const int RemoveAllBatchSize = 100;
+    // Many servers refuse a request line over 8 KB. shortcut: only the path after the base URL is counted, so a base URL with a long path needs a smaller value.
+    private const int MaxRemovePathLength = 8000;
 
     private readonly DebridLinkHttp _http;
 
@@ -92,7 +92,7 @@ public sealed class DownloaderApi
         var links = await ListAllAsync(null, cancellationToken).ConfigureAwait(false);
         var removed = new List<string>(links.Count);
 
-        foreach (var batch in links.Select(link => link.Id).Chunk(RemoveAllBatchSize))
+        foreach (var batch in SplitForRemoval(links.Select(link => link.Id)))
         {
             removed.AddRange(await RemoveAsync(batch, cancellationToken).ConfigureAwait(false));
         }
@@ -173,6 +173,35 @@ public sealed class DownloaderApi
         var removed = DebridLinkHttp.Deserialize(value, DebridLinkJsonContext.Default.StringArray, "a list of ids");
         DebridLinkHttp.RequireNoNulls(removed, "a list of ids");
         return removed;
+    }
+
+    private static IEnumerable<List<string>> SplitForRemoval(IEnumerable<string> ids)
+    {
+        var fixedLength = "downloader/".Length + "/remove".Length;
+        var batch = new List<string>();
+        var length = fixedLength;
+
+        foreach (var id in ids)
+        {
+            var size = Uri.EscapeDataString(id).Length;
+            var comma = batch.Count == 0 ? 0 : 1;
+
+            if (batch.Count > 0 && length + comma + size > MaxRemovePathLength)
+            {
+                yield return batch;
+                batch = [];
+                length = fixedLength;
+                comma = 0;
+            }
+
+            batch.Add(id);
+            length += comma + size;
+        }
+
+        if (batch.Count > 0)
+        {
+            yield return batch;
+        }
     }
 
     private static List<string> CheckIds(IEnumerable<string> ids, string parameter, int? maximum)
