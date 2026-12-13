@@ -9,7 +9,7 @@ public closed class DebridLinkException : Exception
 
 public class DebridLinkApiException : DebridLinkException
 {
-    public DebridLinkApiException(string errorCode, HttpStatusCode? statusCode = null) : base(BuildMessage(errorCode))
+    protected DebridLinkApiException(string errorCode, HttpStatusCode? statusCode = null) : base(BuildMessage(errorCode))
     {
         ErrorCode = errorCode;
         StatusCode = statusCode;
@@ -19,7 +19,6 @@ public class DebridLinkApiException : DebridLinkException
 
     public HttpStatusCode? StatusCode { get; }
 
-    // Gives the class of the code, or DebridLinkApiException itself for a code that this version does not know.
     internal static DebridLinkApiException Create(string errorCode, HttpStatusCode? statusCode) => errorCode switch
     {
         // All
@@ -84,9 +83,7 @@ public class DebridLinkApiException : DebridLinkException
 public enum DebridLinkServiceError
 {
     Unreachable,
-
     Timeout,
-
     InvalidResponse
 }
 
@@ -104,10 +101,7 @@ public sealed class DebridLinkServiceException : DebridLinkException
 }
 
 
-// One class for every error code of the table of the documentation, so that a caller can catch the one it cares about.
-// They are in the order of the table, with the services in the order All, Downloader, Seedbox, Oauth2.
-
-// All
+#region All
 
 public sealed class UnknownEndpointException(HttpStatusCode? statusCode = null) : DebridLinkApiException(DebridLinkErrors.UnknownEndpoint, statusCode);
 
@@ -123,7 +117,6 @@ public sealed class FreeServerOverloadException(HttpStatusCode? statusCode = nul
 
 public sealed class UnverifiedEmailException(HttpStatusCode? statusCode = null) : DebridLinkApiException(DebridLinkErrors.UnverifiedEmail, statusCode);
 
-// The documentation has badId, the API answers badIds. Catch BadIdException for either.
 public class BadIdException : DebridLinkApiException
 {
     public BadIdException(HttpStatusCode? statusCode = null) : base(DebridLinkErrors.BadId, statusCode) { }
@@ -135,8 +128,10 @@ public sealed class BadIdsException(HttpStatusCode? statusCode = null) : BadIdEx
 
 public sealed class InfringingFileException(HttpStatusCode? statusCode = null) : DebridLinkApiException(DebridLinkErrors.InfringingFile, statusCode);
 
+#endregion
 
-// Downloader
+
+#region Downloader
 
 public sealed class NotDebridException(HttpStatusCode? statusCode = null) : DebridLinkApiException(DebridLinkErrors.NotDebrid, statusCode);
 
@@ -162,8 +157,10 @@ public sealed class MaxDataException(HttpStatusCode? statusCode = null) : Debrid
 
 public sealed class MaxDataHostException(HttpStatusCode? statusCode = null) : DebridLinkApiException(DebridLinkErrors.MaxDataHost, statusCode);
 
+#endregion
 
-// Seedbox
+
+#region Seedbox
 
 public sealed class NotAddTorrentException(HttpStatusCode? statusCode = null) : DebridLinkApiException(DebridLinkErrors.NotAddTorrent, statusCode);
 
@@ -175,8 +172,10 @@ public sealed class BadTorrentFileException(HttpStatusCode? statusCode = null) :
 
 public sealed class MaxTransferException(HttpStatusCode? statusCode = null) : DebridLinkApiException(DebridLinkErrors.MaxTransfer, statusCode);
 
+#endregion
 
-// Oauth2
+
+#region Oauth2
 
 public sealed class ServerErrorException(HttpStatusCode? statusCode = null) : DebridLinkApiException(DebridLinkErrors.ServerError, statusCode);
 
@@ -201,3 +200,5 @@ public sealed class ExpiredTokenException(HttpStatusCode? statusCode = null) : D
 public sealed class UnauthorizedClientException(HttpStatusCode? statusCode = null) : DebridLinkApiException(DebridLinkErrors.UnauthorizedClient, statusCode);
 
 public sealed class InvalidClientException(HttpStatusCode? statusCode = null) : DebridLinkApiException(DebridLinkErrors.InvalidClient, statusCode);
+
+#endregion

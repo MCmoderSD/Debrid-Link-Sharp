@@ -2,10 +2,7 @@ namespace DebridLinkSharp.Models.Account;
 
 public enum IpVersion
 {
-    // No value, or one that this version of the library does not know yet.
-    Unknown,
-
+    Unknown,    // No value, or one that this version of the library does not know yet.
     Auto,
-
     IPv4
 }

@@ -11,14 +11,11 @@ namespace DebridLinkSharp.Internal;
 )]
 
 [JsonSerializable(typeof(AccountInfo))]
-[JsonSerializable(typeof(DownloaderLimits))]
+[JsonSerializable(typeof(DownloaderLink[]))]
 [JsonSerializable(typeof(DownloaderHost[]))]
+[JsonSerializable(typeof(DownloaderLimits))]
+[JsonSerializable(typeof(PaginationDto))]
 [JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(DownloaderLink))]
-[JsonSerializable(typeof(DownloaderLink[]))]
-[JsonSerializable(typeof(PaginationDto))]
 [JsonSerializable(typeof(DownloaderAddRequest))]
-[JsonSerializable(typeof(Cdn))]
-[JsonSerializable(typeof(IpVersion))]
-[JsonSerializable(typeof(TwoFactorType))]
 internal sealed partial class DebridLinkJsonContext : JsonSerializerContext;
