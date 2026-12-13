@@ -27,9 +27,9 @@ public sealed class DownloaderApi
             throw new ArgumentOutOfRangeException(nameof(page), page, "The first page is 0.");
         }
 
-        if (perPage is < 20 or > 100)
+        if (perPage is < 20 or > 500)
         {
-            throw new ArgumentOutOfRangeException(nameof(perPage), perPage, "The number of items per page must be between 20 and 100.");
+            throw new ArgumentOutOfRangeException(nameof(perPage), perPage, "The number of items per page must be between 20 and 500.");
         }
 
         if (ip != null)
@@ -37,7 +37,7 @@ public sealed class DownloaderApi
             ArgumentException.ThrowIfNullOrWhiteSpace(ip);
         }
 
-        var idList = ids == null ? null : CheckIds(ids, nameof(ids), 100);
+        var idList = ids == null ? null : CheckIds(ids, nameof(ids), 500);
         var path = QueryString.Append("downloader/list", QueryString.Pair("page", page), QueryString.Pair("perPage", perPage), QueryString.Pair("ip", ip), QueryString.Pair("ids", idList));
         return ListCoreAsync(path, cancellationToken);
     }
