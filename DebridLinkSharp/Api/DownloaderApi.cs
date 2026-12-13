@@ -7,6 +7,9 @@ namespace DebridLinkSharp.Api;
 
 public sealed class DownloaderApi
 {
+    private const int ListAllPerPage = 500;
+    private const int MaxRemovePathLength = 8000;
+
     private readonly DebridLinkHttp _http;
 
     internal DownloaderApi(DebridLinkHttp http)
@@ -51,6 +54,45 @@ public sealed class DownloaderApi
     public Task<IReadOnlyList<string>> RemoveAsync(IEnumerable<string> ids, CancellationToken cancellationToken = default)
     {
         return RemoveCoreAsync(CheckIds(ids, nameof(ids), null), cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<DownloaderLink>> ListAllAsync(string? ip = null, CancellationToken cancellationToken = default)
+    {
+        var links = new List<DownloaderLink>();
+        var seen = new HashSet<string>();
+        var page = 0;
+
+        while (true)
+        {
+            var result = await ListAsync(page, ListAllPerPage, ip, null, cancellationToken).ConfigureAwait(false);
+
+            links.AddRange(result.Items.Where(link => seen.Add(link.Id)));
+
+            if (!result.HasNext)
+            {
+                return links;
+            }
+
+            if (result.Next <= page)
+            {
+                throw new DebridLinkServiceException(DebridLinkServiceError.InvalidResponse, $"Debrid-Link answered with page {result.Next} after page {page}.");
+            }
+
+            page = result.Next;
+        }
+    }
+
+    public async Task<IReadOnlyList<string>> RemoveAllAsync(CancellationToken cancellationToken = default)
+    {
+        var links = await ListAllAsync(null, cancellationToken).ConfigureAwait(false);
+        var removed = new List<string>(links.Count);
+
+        foreach (var batch in SplitForRemoval(links.Select(link => link.Id)))
+        {
+            removed.AddRange(await RemoveAsync(batch, cancellationToken).ConfigureAwait(false));
+        }
+
+        return removed;
     }
 
     public Task<IReadOnlyList<DownloaderHost>> GetHostsAsync(IEnumerable<HostType>? types = null, CancellationToken cancellationToken = default)
@@ -125,6 +167,35 @@ public sealed class DownloaderApi
         var removed = DebridLinkHttp.Deserialize(value, DebridLinkJsonContext.Default.StringArray, "a list of ids");
         DebridLinkHttp.RequireNoNulls(removed, "a list of ids");
         return removed;
+    }
+
+    private static IEnumerable<List<string>> SplitForRemoval(IEnumerable<string> ids)
+    {
+        var fixedLength = "downloader/".Length + "/remove".Length;
+        var batch = new List<string>();
+        var length = fixedLength;
+
+        foreach (var id in ids)
+        {
+            var size = Uri.EscapeDataString(id).Length;
+            var comma = batch.Count == 0 ? 0 : 1;
+
+            if (batch.Count > 0 && length + comma + size > MaxRemovePathLength)
+            {
+                yield return batch;
+                batch = [];
+                length = fixedLength;
+                comma = 0;
+            }
+
+            batch.Add(id);
+            length += comma + size;
+        }
+
+        if (batch.Count > 0)
+        {
+            yield return batch;
+        }
     }
 
     private static List<string> CheckIds(IEnumerable<string> ids, string parameter, int? maximum)
