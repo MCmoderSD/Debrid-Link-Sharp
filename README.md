@@ -150,6 +150,8 @@ All exceptions derive from `DebridLinkException`. That class is `closed`: only t
 
 Invalid arguments are rejected before any request is sent.
 
+`DebridLinkErrors` has a constant for every error code of the documentation: the codes of all services, of Downloader, of Seedbox and of OAuth2.
+
 ## Examples
 
 A short, runnable example lives in [examples/DebridLinkSharp.Examples](https://github.com/MCmoderSD/Debrid-Link-Sharp/tree/master/examples/DebridLinkSharp.Examples). Run it from a clone of the repository.

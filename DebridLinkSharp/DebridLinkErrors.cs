@@ -52,6 +52,46 @@ public static class DebridLinkErrors
     public const string MaxDataHost = "maxDataHost";
 
     
+    // Seedbox
+
+    public const string NotAddTorrent = "notAddTorrent";
+
+    public const string TorrentTooBig = "torrentTooBig";
+
+    public const string MaxTorrent = "maxTorrent";
+
+    public const string BadTorrentFile = "badTorrentFile";
+
+    public const string MaxTransfer = "maxTransfer";
+
+    
+    // Oauth2
+
+    public const string ServerError = "server_error";
+
+    public const string AccessDenied = "access_denied";
+
+    public const string AuthorizationPending = "authorization_pending";
+
+    public const string UnsupportedGrantType = "unsupported_grant_type";
+
+    public const string UnsupportedResponseType = "unsupported_response_type";
+
+    public const string InvalidRequest = "invalid_request";
+
+    public const string InvalidGrant = "invalid_grant";
+
+    public const string InvalidScope = "invalid_scope";
+
+    public const string InvalidRedirectUri = "invalid_redirect_uri";
+
+    public const string ExpiredToken = "expired_token";
+
+    public const string UnauthorizedClient = "unauthorized_client";
+
+    public const string InvalidClient = "invalid_client";
+
+    
     internal static string? Describe(string errorCode)
     {
         return errorCode switch
@@ -77,6 +117,23 @@ public static class DebridLinkErrors
             MaxLinkHost => "The daily link limit for this host is reached.",
             MaxData => "The daily data limit is reached.",
             MaxDataHost => "The daily data limit for this host is reached.",
+            NotAddTorrent => "The torrent could not be added.",
+            TorrentTooBig => "The torrent is too big or has too many files.",
+            MaxTorrent => "The maximum number of new torrents is reached.",
+            BadTorrentFile => "The torrent file is invalid.",
+            MaxTransfer => "The limit of simultaneous torrent transfers is reached.",
+            ServerError => "The server encountered an unexpected error, please retry later.",
+            AccessDenied => "The user or the app does not have enough permission for this resource.",
+            AuthorizationPending => "The authorization request is still pending.",
+            UnsupportedGrantType => "The authorization grant type is not supported.",
+            UnsupportedResponseType => "The response type is not supported.",
+            InvalidRequest => "The request is missing a parameter or is otherwise malformed or invalid.",
+            InvalidGrant => "The refresh token is invalid or expired.",
+            InvalidScope => "The requested scope is invalid or malformed.",
+            InvalidRedirectUri => "The redirect URI is invalid.",
+            ExpiredToken => "The device code has expired.",
+            UnauthorizedClient => "The client is not authorized to use this method.",
+            InvalidClient => "Client authentication failed.",
             _ => null
         };
     }
