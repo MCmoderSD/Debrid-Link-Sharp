@@ -24,14 +24,14 @@ public sealed class DebridLinkClient
     /// <summary>
     /// Creates a client with the default options and a shared <see cref="HttpClient"/>.
     /// </summary>
-    /// <param name="apiKey">A private API key (https://debrid-link.com/webapp/apikey) or an OAuth2 access token. Whitespace around it is removed.</param>
+    /// <param name="apiKey">Your private API key (https://debrid-link.com/webapp/apikey). Whitespace around it is removed.</param>
     /// <exception cref="ArgumentException"><paramref name="apiKey"/> is <see langword="null"/> or empty.</exception>
     public DebridLinkClient(string apiKey) : this(SharedClient, apiKey) { }
 
     /// <summary>
     /// Creates a client with your own options and a shared <see cref="HttpClient"/>.
     /// </summary>
-    /// <param name="apiKey">A private API key or an OAuth2 access token.</param>
+    /// <param name="apiKey">Your private API key.</param>
     /// <param name="options">The settings. They are checked and copied here.</param>
     /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="apiKey"/> is <see langword="null"/> or empty, or a value in <paramref name="options"/> is not valid.</exception>
@@ -42,7 +42,7 @@ public sealed class DebridLinkClient
     /// for example to use a proxy, to add logging or to get the client from <c>IHttpClientFactory</c>.
     /// </summary>
     /// <param name="httpClient">The client for the requests. It is not disposed. Its own timeout applies as well, so the shorter one ends a request.</param>
-    /// <param name="apiKey">A private API key or an OAuth2 access token.</param>
+    /// <param name="apiKey">Your private API key.</param>
     /// <param name="options">The settings, or <see langword="null"/> for the defaults. They are checked and copied here.</param>
     /// <exception cref="ArgumentNullException"><paramref name="httpClient"/> is <see langword="null"/>.</exception>
     /// <exception cref="ArgumentException"><paramref name="apiKey"/> is <see langword="null"/> or empty, or a value in <paramref name="options"/> is not valid.</exception>

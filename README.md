@@ -21,7 +21,7 @@ dotnet add package DebridLinkSharp
 ```csharp
 using DebridLinkSharp;
 
-// A private API key (https://debrid-link.com/webapp/apikey) or an OAuth2 access token.
+// Your private API key: https://debrid-link.com/webapp/apikey (there is no OAuth2 flow).
 var client = new DebridLinkClient(apiKey);
 
 // A normal link gives one entry, a folder link one entry per file.
@@ -74,7 +74,7 @@ All exceptions and error codes are on the [Errors](https://github.com/MCmoderSD/
 
 | Page | |
 |---|---|
-| [Getting started](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Getting-Started) | API key, OAuth2 scopes, first calls |
+| [Getting started](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Getting-Started) | API key, first calls |
 | [Client and options](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Client-and-Options) | `BaseUrl`, `Timeout`, your own `HttpClient` |
 | [Hoster list](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Hoster-List) | Every member of the `Hoster` enum |
 | [Examples and tests](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Examples-and-Tests) | Run the examples from your IDE |
