@@ -157,7 +157,6 @@ public sealed class DownloaderApi
     {
         var removed = new List<string>(ids.Count);
 
-        // The ids go into the path, so many of them take several requests.
         foreach (var batch in SplitForRemoval(ids))
         {
             var path = $"downloader/{string.Join(',', batch.Select(Uri.EscapeDataString))}/remove";
