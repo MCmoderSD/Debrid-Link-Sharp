@@ -19,57 +19,58 @@ public class DebridLinkApiException : DebridLinkException
 
     public HttpStatusCode? StatusCode { get; }
 
-    internal static DebridLinkApiException Create(string errorCode, HttpStatusCode? statusCode) => errorCode switch
+    private static readonly Dictionary<string, Func<HttpStatusCode?, DebridLinkApiException>> Known = new()
     {
         // All
-        DebridLinkErrors.UnknownEndpoint => new UnknownEndpointException(statusCode),
-        DebridLinkErrors.InternalError => new InternalErrorException(statusCode),
-        DebridLinkErrors.BadToken => new BadTokenException(statusCode),
-        DebridLinkErrors.BadArguments => new BadArgumentsException(statusCode),
-        DebridLinkErrors.FloodDetected => new FloodDetectedException(statusCode),
-        DebridLinkErrors.FreeServerOverload => new FreeServerOverloadException(statusCode),
-        DebridLinkErrors.UnverifiedEmail => new UnverifiedEmailException(statusCode),
-        DebridLinkErrors.BadId => new BadIdException(statusCode),
-        DebridLinkErrors.BadIds => new BadIdsException(statusCode),
-        DebridLinkErrors.InfringingFile => new InfringingFileException(statusCode),
+        [DebridLinkErrors.UnknownEndpoint] = static status => new UnknownEndpointException(status),
+        [DebridLinkErrors.InternalError] = static status => new InternalErrorException(status),
+        [DebridLinkErrors.BadToken] = static status => new BadTokenException(status),
+        [DebridLinkErrors.BadArguments] = static status => new BadArgumentsException(status),
+        [DebridLinkErrors.FloodDetected] = static status => new FloodDetectedException(status),
+        [DebridLinkErrors.FreeServerOverload] = static status => new FreeServerOverloadException(status),
+        [DebridLinkErrors.UnverifiedEmail] = static status => new UnverifiedEmailException(status),
+        [DebridLinkErrors.BadId] = static status => new BadIdException(status),
+        [DebridLinkErrors.BadIds] = static status => new BadIdsException(status),
+        [DebridLinkErrors.InfringingFile] = static status => new InfringingFileException(status),
 
         // Downloader
-        DebridLinkErrors.NotDebrid => new NotDebridException(statusCode),
-        DebridLinkErrors.HostNotValid => new HostNotValidException(statusCode),
-        DebridLinkErrors.FileNotFound => new FileNotFoundException(statusCode),
-        DebridLinkErrors.FileNotAvailable => new FileNotAvailableException(statusCode),
-        DebridLinkErrors.BadFileUrl => new BadFileUrlException(statusCode),
-        DebridLinkErrors.BadFilePassword => new BadFilePasswordException(statusCode),
-        DebridLinkErrors.NotFreeHost => new NotFreeHostException(statusCode),
-        DebridLinkErrors.MaintenanceHost => new MaintenanceHostException(statusCode),
-        DebridLinkErrors.MaxLink => new MaxLinkException(statusCode),
-        DebridLinkErrors.MaxLinkHost => new MaxLinkHostException(statusCode),
-        DebridLinkErrors.MaxData => new MaxDataException(statusCode),
-        DebridLinkErrors.MaxDataHost => new MaxDataHostException(statusCode),
+        [DebridLinkErrors.NotDebrid] = static status => new NotDebridException(status),
+        [DebridLinkErrors.HostNotValid] = static status => new HostNotValidException(status),
+        [DebridLinkErrors.FileNotFound] = static status => new FileNotFoundException(status),
+        [DebridLinkErrors.FileNotAvailable] = static status => new FileNotAvailableException(status),
+        [DebridLinkErrors.BadFileUrl] = static status => new BadFileUrlException(status),
+        [DebridLinkErrors.BadFilePassword] = static status => new BadFilePasswordException(status),
+        [DebridLinkErrors.NotFreeHost] = static status => new NotFreeHostException(status),
+        [DebridLinkErrors.MaintenanceHost] = static status => new MaintenanceHostException(status),
+        [DebridLinkErrors.MaxLink] = static status => new MaxLinkException(status),
+        [DebridLinkErrors.MaxLinkHost] = static status => new MaxLinkHostException(status),
+        [DebridLinkErrors.MaxData] = static status => new MaxDataException(status),
+        [DebridLinkErrors.MaxDataHost] = static status => new MaxDataHostException(status),
 
         // Seedbox
-        DebridLinkErrors.NotAddTorrent => new NotAddTorrentException(statusCode),
-        DebridLinkErrors.TorrentTooBig => new TorrentTooBigException(statusCode),
-        DebridLinkErrors.MaxTorrent => new MaxTorrentException(statusCode),
-        DebridLinkErrors.BadTorrentFile => new BadTorrentFileException(statusCode),
-        DebridLinkErrors.MaxTransfer => new MaxTransferException(statusCode),
+        [DebridLinkErrors.NotAddTorrent] = static status => new NotAddTorrentException(status),
+        [DebridLinkErrors.TorrentTooBig] = static status => new TorrentTooBigException(status),
+        [DebridLinkErrors.MaxTorrent] = static status => new MaxTorrentException(status),
+        [DebridLinkErrors.BadTorrentFile] = static status => new BadTorrentFileException(status),
+        [DebridLinkErrors.MaxTransfer] = static status => new MaxTransferException(status),
 
         // Oauth2
-        DebridLinkErrors.ServerError => new ServerErrorException(statusCode),
-        DebridLinkErrors.AccessDenied => new AccessDeniedException(statusCode),
-        DebridLinkErrors.AuthorizationPending => new AuthorizationPendingException(statusCode),
-        DebridLinkErrors.UnsupportedGrantType => new UnsupportedGrantTypeException(statusCode),
-        DebridLinkErrors.UnsupportedResponseType => new UnsupportedResponseTypeException(statusCode),
-        DebridLinkErrors.InvalidRequest => new InvalidRequestException(statusCode),
-        DebridLinkErrors.InvalidGrant => new InvalidGrantException(statusCode),
-        DebridLinkErrors.InvalidScope => new InvalidScopeException(statusCode),
-        DebridLinkErrors.InvalidRedirectUri => new InvalidRedirectUriException(statusCode),
-        DebridLinkErrors.ExpiredToken => new ExpiredTokenException(statusCode),
-        DebridLinkErrors.UnauthorizedClient => new UnauthorizedClientException(statusCode),
-        DebridLinkErrors.InvalidClient => new InvalidClientException(statusCode),
-
-        _ => new DebridLinkApiException(errorCode, statusCode)
+        [DebridLinkErrors.ServerError] = static status => new ServerErrorException(status),
+        [DebridLinkErrors.AccessDenied] = static status => new AccessDeniedException(status),
+        [DebridLinkErrors.AuthorizationPending] = static status => new AuthorizationPendingException(status),
+        [DebridLinkErrors.UnsupportedGrantType] = static status => new UnsupportedGrantTypeException(status),
+        [DebridLinkErrors.UnsupportedResponseType] = static status => new UnsupportedResponseTypeException(status),
+        [DebridLinkErrors.InvalidRequest] = static status => new InvalidRequestException(status),
+        [DebridLinkErrors.InvalidGrant] = static status => new InvalidGrantException(status),
+        [DebridLinkErrors.InvalidScope] = static status => new InvalidScopeException(status),
+        [DebridLinkErrors.InvalidRedirectUri] = static status => new InvalidRedirectUriException(status),
+        [DebridLinkErrors.ExpiredToken] = static status => new ExpiredTokenException(status),
+        [DebridLinkErrors.UnauthorizedClient] = static status => new UnauthorizedClientException(status),
+        [DebridLinkErrors.InvalidClient] = static status => new InvalidClientException(status)
     };
+
+    internal static DebridLinkApiException Create(string errorCode, HttpStatusCode? statusCode) =>
+        Known.TryGetValue(errorCode, out var create) ? create(statusCode) : new DebridLinkApiException(errorCode, statusCode);
 
     private static string BuildMessage(string errorCode)
     {
