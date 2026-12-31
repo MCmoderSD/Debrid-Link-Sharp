@@ -4,9 +4,6 @@ public sealed class DebridLinkClientOptions
 {
     private const string DefaultBaseUrl = "https://debrid-link.com/api/v2/";
 
-    // The most that CancellationTokenSource.CancelAfter accepts, about 49 days.
-    private static readonly TimeSpan MaxTimeout = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
-
     public Uri BaseUrl { get; set; } = new(DefaultBaseUrl);
 
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
@@ -18,9 +15,9 @@ public sealed class DebridLinkClientOptions
             throw new ArgumentException("BaseUrl must be an absolute http or https URL.", nameof(BaseUrl));
         }
 
-        if (Timeout != System.Threading.Timeout.InfiniteTimeSpan && (Timeout <= TimeSpan.Zero || Timeout > MaxTimeout))
+        if (Timeout <= TimeSpan.Zero && Timeout != System.Threading.Timeout.InfiniteTimeSpan)
         {
-            throw new ArgumentException("Timeout must be positive and at most 49 days, or Timeout.InfiniteTimeSpan.", nameof(Timeout));
+            throw new ArgumentException("Timeout must be positive or Timeout.InfiniteTimeSpan.", nameof(Timeout));
         }
 
         var baseUrl = BaseUrl.AbsoluteUri;

@@ -24,11 +24,13 @@ public static class AccountInfoExample
         Row("User", account.Username);
         Row("E-mail", $"{account.Email} ({(account.EmailVerified ? "verified" : "not verified")})");
         Row("Registered", $"{account.RegisterDate:yyyy-MM-dd}");
+        Row("Avatar", account.AvatarUrl);
 
         Section("Subscription");
         Row("Type", account.AccountType);
         Row("Premium", premium);
         Row("Points", account.Points);
+        Row("Upgrade page", account.UpgradeAccountUrl);
 
         var settings = account.Settings;
 

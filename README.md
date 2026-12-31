@@ -117,7 +117,7 @@ and it is better to wait before the download is started. `Created` is a `DateTim
 
 `GetLimitsAsync` has the hosts that the account uses right now. With `all: true` it asks for the limits of all hosts (`/downloader/limits/all`). `UsagePercent` is a number from 0 to 100, `NextReset` is the time until the daily limits are reset (in most cases until the next day). The API sends both as a pair of numbers, `current` and `value`, and the library takes the one that matters. For every host, a `Limit` has `Current` (what is used today) and `Value` (the limit); `DaySize` is in bytes and `DayCount` in links.
 
-`Hoster` has a member for every host that Debrid-Link lists for a key when the library was written: 54 file hosts, then 113 streaming sites, 167 in all (the same split as the `Type` of a `DownloaderHost`). A host that is not in it is read as `Unknown`, so a new host does not make a call fail, but its name is not kept: the enum has to be extended then. New members are added at the end, so that the numbers of the others do not change. The API sends the limits only for some hosts and one entry for all the others together, which the library calls `Hoster.Other`. `DownloaderLimits.Get(hoster)` gives the limits of one host out of an answer: the entry of the host, or the `Other` entry if the host has none of its own, or `null` if the answer has neither. Use it with `GetLimitsAsync(all: true)`, because the default answer only has the hosts that are in use.
+`Hoster` has a member for every host that Debrid-Link lists for a key when the library was written: 54 file hosts, then 113 streaming sites, 167 in all (the same split as the `Type` of a `DownloaderHost`). A host that is not in it is read as `Unknown`, so a new host does not make a call fail, but its name is not kept: the enum has to be extended then. The API sends the limits only for some hosts and one entry for all the others together, which the library calls `Hoster.Other`. `DownloaderLimits.Get(hoster)` gives the limits of one host out of an answer: the entry of the host, or the `Other` entry if the host has none of its own, or `null` if the answer has neither. Use it with `GetLimitsAsync(all: true)`, because the default answer only has the hosts that are in use.
 
 `PremiumLeft` is a `TimeSpan` and always zero for a free account. `RegisterDate` is a `DateOnly`. `Username`, `Email`, `Settings`, `AvatarUrl` and `UpgradeAccountUrl` are always set. `Email` is already masked by Debrid-Link (`p**d@deb*******k`). `UpgradeAccountUrl` and `AvatarUrl` are links specific to your account, so do not log or share them.
 
@@ -137,7 +137,7 @@ var client = new DebridLinkClient(new HttpClient(), apiKey, options);
 ```
 
 Without an `HttpClient` a shared static client is used, so creating many clients does not leak sockets.
-The options are validated and copied when the client is created. A `Timeout` can be at most 49 days.
+The options are validated and copied when the client is created.
 
 ## Errors
 
@@ -185,7 +185,7 @@ Without an `apiKey` there, the environment variable `DEBRID_LINK_API_KEY` is use
 
 | File                    | Run buttons                             | What they show                                                                            |
 |-------------------------|-----------------------------------------|-------------------------------------------------------------------------------------------|
-| `AccountInfoExample`    | `Run`                                   | The account in sections, without the two private links                                    |
+| `AccountInfoExample`    | `Run`                                   | Everything Debrid-Link tells about the account, in sections                               |
 | `AddLinkExample`        | `Run`, `RunWithOptions`                 | Add your link and print the direct download URL, also with a file password and an IP      |
 | `ListLinksExample`      | `Run`, `RunPages`, `RunAll`, `RunByIds` | The first page, page by page, every link at once, some links by id                        |
 | `RemoveLinksExample`    | `Run`, `RunAll`                         | Add your link and remove it again, or remove **every** link at once, without asking       |
