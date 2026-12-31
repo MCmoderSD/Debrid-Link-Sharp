@@ -17,7 +17,7 @@ public static class RemoveLinksExample
         }
         catch (DebridLinkException ex)
         {
-            Console.WriteLine(ErrorAdvice.Describe(ex));
+            Console.WriteLine(ex.Message);
         }
     }
 
@@ -45,7 +45,7 @@ public static class RemoveLinksExample
         }
         catch (DebridLinkException ex)
         {
-            Console.WriteLine(ErrorAdvice.Describe(ex));
+            Console.WriteLine(ex.Message);
         }
     }
 
@@ -82,7 +82,7 @@ public static class RemoveLinksExample
         }
         catch (DebridLinkException ex)
         {
-            Console.WriteLine(ErrorAdvice.Describe(ex));
+            Console.WriteLine(ex.Message);
 
             // The removal runs in several requests. If one fails, the ones before it have already removed their links.
             if (removing)

@@ -54,7 +54,7 @@ public static class AccountInfoExample
         }
         catch (DebridLinkException ex)
         {
-            Console.WriteLine(ErrorAdvice.Describe(ex));
+            Console.WriteLine(ex.Message);
         }
     }
 

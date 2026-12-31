@@ -37,7 +37,7 @@ public static class LimitsExample
         }
         catch (DebridLinkException ex)
         {
-            Console.WriteLine(ErrorAdvice.Describe(ex));
+            Console.WriteLine(ex.Message);
         }
     }
 
@@ -71,7 +71,7 @@ public static class LimitsExample
         }
         catch (DebridLinkException ex)
         {
-            Console.WriteLine(ErrorAdvice.Describe(ex));
+            Console.WriteLine(ex.Message);
         }
     }
 }
