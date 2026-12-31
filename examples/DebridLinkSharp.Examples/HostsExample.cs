@@ -5,25 +5,11 @@ namespace Examples;
 
 public static class HostsExample
 {
-    public static void Run() => Settings.Run(apiKey => RunAsync(apiKey));
-    public static void RunFiltered() => Settings.Run(apiKey => RunAsync(apiKey, "host,stream"));
+    public static void Run() => Settings.Run(apiKey => RunAsync(apiKey, types: null));
+    public static void RunFiltered() => Settings.Run(apiKey => RunAsync(apiKey, [HostType.Host, HostType.Stream]));
 
-    // Every host, or only those of some types (host, stream, protect), separated by commas.
-    public static async Task RunAsync(string apiKey, string? typeList = null)
+    private static async Task RunAsync(string apiKey, IEnumerable<HostType>? types)
     {
-        List<HostType>? types = null;
-
-        foreach (var name in typeList?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [])
-        {
-            if (!Enum.TryParse<HostType>(name, ignoreCase: true, out var type) || type == HostType.Unknown || !Enum.IsDefined(type))
-            {
-                Console.WriteLine($"{name} is not a host type. Use host, stream or protect, several ones separated by commas.");
-                return;
-            }
-
-            (types ??= []).Add(type);
-        }
-
         var client = new DebridLinkClient(apiKey);
 
         try

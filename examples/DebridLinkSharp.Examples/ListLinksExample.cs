@@ -6,12 +6,11 @@ namespace Examples;
 public static class ListLinksExample
 {
     public static void Run() => Settings.Run(RunAsync);
-    public static void RunPages() => Settings.Run(apiKey => RunPagesAsync(apiKey, "100"));
-    public static void RunAll() => Settings.Run(apiKey => RunAllAsync(apiKey, null));
-    public static void RunByIds() => Settings.Run(apiKey => RunByIdsAsync(apiKey, null));
+    public static void RunPages() => Settings.Run(apiKey => RunPagesAsync(apiKey, perPage: 100, ip: null));
+    public static void RunAll() => Settings.Run(apiKey => RunAllAsync(apiKey, ip: null));
+    public static void RunByIds() => Settings.Run(RunByIdsAsync);
 
-    // The first page of the links.
-    public static async Task RunAsync(string apiKey)
+    private static async Task RunAsync(string apiKey)
     {
         var client = new DebridLinkClient(apiKey);
 
@@ -21,7 +20,7 @@ public static class ListLinksExample
 
             Console.WriteLine($"Page {page.Page + 1} of {Math.Max(page.Pages, 1)}, {page.Items.Count} link(s)");
 
-            foreach (DownloaderLink link in page.Items)
+            foreach (var link in page.Items)
             {
                 Console.WriteLine();
                 Console.WriteLine($"  {link.Name}");
@@ -45,23 +44,8 @@ public static class ListLinksExample
     }
 
     // Page by page. perPage is 20 to 500, Debrid-Link uses 100 if it is left out.
-    public static async Task RunPagesAsync(string apiKey, string? argument)
+    private static async Task RunPagesAsync(string apiKey, int perPage, string? ip)
     {
-        var parts = argument?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [];
-
-        int? perPage = null;
-        if (parts.Length > 0)
-        {
-            if (!int.TryParse(parts[0], out var number))
-            {
-                Console.WriteLine($"{parts[0]} is not a number. Usage: list-pages [perPage] [ip]");
-                return;
-            }
-
-            perPage = number;
-        }
-
-        var ip = parts.Length > 1 ? parts[1] : null;
         var client = new DebridLinkClient(apiKey);
 
         try
@@ -100,7 +84,7 @@ public static class ListLinksExample
     }
 
     // Every link with one call, the library walks through the pages.
-    public static async Task RunAllAsync(string apiKey, string? ip)
+    private static async Task RunAllAsync(string apiKey, string? ip)
     {
         var client = new DebridLinkClient(apiKey);
 
@@ -126,18 +110,17 @@ public static class ListLinksExample
         }
     }
 
-    // Some links by id. Without ids (the button) the first three links of the account.
-    public static async Task RunByIdsAsync(string apiKey, string? idList)
+    // Some links by id, here the first three links of the account.
+    private static async Task RunByIdsAsync(string apiKey)
     {
         var client = new DebridLinkClient(apiKey);
 
         try
         {
-            var ids = idList?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                      ?? (await client.Downloader.ListAsync()).Items.Take(3).Select(link => link.Id).ToArray();
+            var ids = (await client.Downloader.ListAsync()).Items.Take(3).Select(link => link.Id).ToArray();
             if (ids.Length == 0)
             {
-                Console.WriteLine("No ids to look up. Add a link first, or pass ids separated by commas.");
+                Console.WriteLine("No ids to look up. Add a link first.");
                 return;
             }
 
@@ -152,10 +135,6 @@ public static class ListLinksExample
                     ? $"  {id}  not found (removed, or never added)"
                     : $"  {id}  {link.Name}  {Status(link)}");
             }
-        }
-        catch (ArgumentException ex)
-        {
-            Console.WriteLine(ex.Message);
         }
         catch (DebridLinkException ex)
         {

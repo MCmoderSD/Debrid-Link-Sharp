@@ -5,11 +5,9 @@ namespace Examples;
 public static class AddLinkExample
 {
     public static void Run() => Settings.RunWithLink(RunAsync);
-    public static void RunWithOptions() => Settings.RunWithLink(RunWithOptionsAsync);
+    public static void RunWithOptions() => Settings.RunWithLink((apiKey, link) => RunWithOptionsAsync(apiKey, link, password: null, ip: null));
 
-    private const string PasswordVariable = "DEBRID_LINK_FILE_PASSWORD";
-
-    public static async Task RunAsync(string apiKey, string url)
+    private static async Task RunAsync(string apiKey, string url)
     {
         // One client can be created once and reused for many requests, also from several threads.
         var client = new DebridLinkClient(apiKey);
@@ -44,15 +42,9 @@ public static class AddLinkExample
         }
     }
 
-    // With a file password (from the environment) and, as a second word, the IP that downloads the file.
-    public static async Task RunWithOptionsAsync(string apiKey, string argument)
+    // With the password of a protected file, and the IP of the machine that downloads it.
+    private static async Task RunWithOptionsAsync(string apiKey, string url, string? password, string? ip)
     {
-        var parts = argument.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-
-        var url = parts[0];
-        var ip = parts.Length > 1 ? parts[1] : null;
-        var password = Environment.GetEnvironmentVariable(PasswordVariable);
-
         var client = new DebridLinkClient(apiKey);
 
         try
@@ -68,8 +60,7 @@ public static class AddLinkExample
         }
         catch (BadFilePasswordException)
         {
-            // A specific exception for one case. Every error code of the API has one.
-            Console.WriteLine($"The password is wrong, or the file needs one. Set it in the environment variable {PasswordVariable}.");
+            Console.WriteLine("The password is wrong, or the file needs one. Change it in RunWithOptions.");
         }
         catch (DebridLinkException ex)
         {

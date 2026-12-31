@@ -7,8 +7,8 @@ namespace Examples.Helpers;
 // copy settings.example.json to create it. The API key can also come from the environment variable.
 internal static class Settings
 {
-    public const string ApiKeyVariable = "DEBRID_LINK_API_KEY";
-    public const string ApiKeyMissing = $"Set your API key (https://debrid-link.com/webapp/apikey) in settings.json or in the environment variable {ApiKeyVariable}.";
+    private const string ApiKeyVariable = "DEBRID_LINK_API_KEY";
+    private const string ApiKeyMissing = $"Set your API key (https://debrid-link.com/webapp/apikey) in settings.json or in the environment variable {ApiKeyVariable}.";
 
     private sealed record Values(string? ApiKey, string? Link);
 

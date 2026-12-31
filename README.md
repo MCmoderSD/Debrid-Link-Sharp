@@ -172,47 +172,25 @@ catch (DebridLinkApiException ex)
 
 ## Examples
 
-Short, runnable examples live in [examples/DebridLinkSharp.Examples](https://github.com/MCmoderSD/Debrid-Link-Sharp/tree/master/examples/DebridLinkSharp.Examples). Run them from a clone of the repository.
-The API key is read from the environment variable `DEBRID_LINK_API_KEY`, so it does not end up in your shell history:
+Short, runnable examples live in [examples/DebridLinkSharp.Examples](https://github.com/MCmoderSD/Debrid-Link-Sharp/tree/master/examples/DebridLinkSharp.Examples). Clone the repository, open it in [Rider](https://www.jetbrains.com/rider/), open an example file and click the icon next to one of its `Run...` methods, for example `RunAll` in `ListLinksExample.cs`. They need no arguments, only your API key and, to add a link, a hoster link. Copy `examples/DebridLinkSharp.Examples/settings.example.json` to `settings.json` in the same folder and fill them in (git ignores it):
 
-```bash
-export DEBRID_LINK_API_KEY=your-key
-dotnet run --project examples/DebridLinkSharp.Examples -- add https://hoster.example/file/abc
-dotnet run --project examples/DebridLinkSharp.Examples -- list
-dotnet run --project examples/DebridLinkSharp.Examples -- account
-dotnet run --project examples/DebridLinkSharp.Examples -- limits
-dotnet run --project examples/DebridLinkSharp.Examples -- limits-all
-dotnet run --project examples/DebridLinkSharp.Examples -- hosts
-dotnet run --project examples/DebridLinkSharp.Examples -- remove <id[,id...]>
-dotnet run --project examples/DebridLinkSharp.Examples -- add-options https://hoster.example/file/abc <ip>
-dotnet run --project examples/DebridLinkSharp.Examples -- list-all
-dotnet run --project examples/DebridLinkSharp.Examples -- list-pages 50
-dotnet run --project examples/DebridLinkSharp.Examples -- list-ids <id[,id...]>
-dotnet run --project examples/DebridLinkSharp.Examples -- remove-all
-dotnet run --project examples/DebridLinkSharp.Examples -- hosts-filter host,stream
-dotnet run --project examples/DebridLinkSharp.Examples -- limit-host RapidGator
-dotnet run --project examples/DebridLinkSharp.Examples -- client-options
-dotnet run --project examples/DebridLinkSharp.Examples -- errors
+```json
+{
+  "apiKey": "your-key",
+  "link": "https://hoster.example/file/abc"
+}
 ```
 
-| Example          | What it shows                                                                                                       |
-|------------------|---------------------------------------------------------------------------------------------------------------------|
-| `add`            | Add a hoster link, print the direct download URL and handle the errors of the API                                   |
-| `list`           | List the links of the account (first page)                                                                          |
-| `account`        | Show everything Debrid-Link tells about the account, in sections, and handle the errors of the API                  |
-| `limits`         | Show the daily limits and how much of them is used (the hosts that the account uses right now)                      |
-| `limits-all`     | Show the daily limits of every host                                                                                 |
-| `hosts`          | List the hosts that Debrid-Link supports, with their type and status                                                |
-| `remove`         | Remove links from the account by id, separated by commas                                                            |
-| `add-options`    | Add a link with an IP (for the CDN choice) and a file password from `DEBRID_LINK_FILE_PASSWORD`                     |
-| `list-all`       | Read every link of the account with one call (`ListAllAsync`), grouped by host                                      |
-| `list-pages`     | Read the links page by page with `page`, `perPage` and `ip`, and follow `Next`                                      |
-| `list-ids`       | Look up some links by id, to see whether they are still there or have expired                                       |
-| `remove-all`     | Remove every link of the account (`RemoveAllAsync`), after you type a confirmation                                  |
-| `hosts-filter`   | List the hosts of some types only: `host`, `stream` or `protect`                                                    |
-| `limit-host`     | Show the limits of one host with `DownloaderLimits.Get`, which falls back to the shared `Other` entry               |
-| `client-options` | Create a client with options (`BaseUrl`, `Timeout`), your own `HttpClient` and a cancellation token                 |
-| `errors`         | Catch the exceptions from the specific ones to `DebridLinkApiException` (uses an invalid key on purpose, not yours) |
+Without an `apiKey` there, the environment variable `DEBRID_LINK_API_KEY` is used.
+
+| File                    | Run buttons                             | What they show                                                                            |
+|-------------------------|-----------------------------------------|-------------------------------------------------------------------------------------------|
+| `AccountInfoExample`    | `Run`                                   | Everything Debrid-Link tells about the account, in sections                               |
+| `AddLinkExample`        | `Run`, `RunWithOptions`                 | Add your link and print the direct download URL, also with a file password and an IP      |
+| `ListLinksExample`      | `Run`, `RunPages`, `RunAll`, `RunByIds` | The first page, page by page, every link at once, some links by id                        |
+| `RemoveLinksExample`    | `Run`, `RunAll`                         | Add your link and remove it again, or remove **every** link at once, without asking       |
+| `HostsExample`          | `Run`, `RunFiltered`                    | The supported hosts, all of them or of some types                                         |
+| `LimitsExample`         | `Run`, `RunAll`, `RunHoster`            | The daily limits of the hosts in use, of every host, or of one host                       |
 
 ## Known limits
 

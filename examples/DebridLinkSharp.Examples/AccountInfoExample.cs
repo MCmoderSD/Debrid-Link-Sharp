@@ -7,7 +7,7 @@ public static class AccountInfoExample
 {
     public static void Run() => Settings.Run(RunAsync);
 
-    public static async Task RunAsync(string apiKey)
+    private static async Task RunAsync(string apiKey)
     {
         var client = new DebridLinkClient(apiKey);
 
