@@ -85,14 +85,11 @@ public class ErrorTests
     public async Task ACancellationOfTheCallerStaysACancellation()
     {
         using var source = CancellationTokenSource.CreateLinkedTokenSource(Token);
-        var handler = new FakeApiHandler(async (_, token) =>
-        {
-            await source.CancelAsync();
-            await Task.Delay(Timeout.Infinite, token);
-            return FakeApiHandler.Response("{}");
-        });
+        var request = FakeApiHandler.Hanging().Client().Account.GetInfoAsync(source.Token);
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => handler.Client().Account.GetInfoAsync(source.Token));
+        await source.CancelAsync();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => request);
     }
 
     private static void AssertTimeout(DebridLinkServiceException exception)

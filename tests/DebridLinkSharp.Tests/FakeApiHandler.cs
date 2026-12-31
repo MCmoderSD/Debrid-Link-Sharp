@@ -26,7 +26,7 @@ internal sealed class FakeApiHandler(Func<HttpRequestMessage, CancellationToken,
         return $$"""{"success":false,"error":"{{errorCode}}"}""";
     }
 
-    public static HttpResponseMessage Response(string body, HttpStatusCode status = HttpStatusCode.OK)
+    private static HttpResponseMessage Response(string body, HttpStatusCode status = HttpStatusCode.OK)
     {
         return new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
     }
