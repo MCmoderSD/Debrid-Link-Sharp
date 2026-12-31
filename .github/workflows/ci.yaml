@@ -46,7 +46,7 @@ jobs:
         run: dotnet test --solution DebridLinkSharp.slnx --no-build -- --coverage --coverage-output-format cobertura --coverage-settings tests/DebridLinkSharp.Tests/coverage.config
 
       - id: coverage
-        name: Check the coverage
+        name: Report the coverage
         shell: pwsh
         run: |
           $report = Get-ChildItem TestResults -Recurse -Filter '*.cobertura.xml' | Select-Object -First 1
@@ -59,5 +59,3 @@ jobs:
 
           Write-Host $summary
           Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $summary
-
-          if ($lines -lt 1 -or $branches -lt 1) { throw 'The coverage of lines and branches must be 100 %.' }

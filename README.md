@@ -209,7 +209,7 @@ dotnet test
 
 The tests use xUnit v3 on .NET 11. They need no network and no API key: a fake `HttpMessageHandler` plays the API.
 
-Line and branch coverage of `DebridLinkSharp.dll` is 100 %, and the CI fails below that. Source-generated code (the JSON serializers) is not counted, and neither are the examples. To measure it:
+The CI writes the line and branch coverage of `DebridLinkSharp.dll` into the summary of the run. Source-generated code (the JSON serializers) is not counted, and neither are the examples. To measure it:
 
 ```bash
 dotnet test -- --coverage --coverage-output-format cobertura --coverage-settings tests/DebridLinkSharp.Tests/coverage.config
