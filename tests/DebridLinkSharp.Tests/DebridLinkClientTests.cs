@@ -91,6 +91,22 @@ public class DebridLinkClientTests
     }
 
     [Fact]
+    public async Task ATimeoutCanBeAsLongAsACancellationCanWait()
+    {
+        var longest = TimeSpan.FromMilliseconds(uint.MaxValue - 1);
+        var client = FakeApiHandler.ReturningValue(Account).Client(new DebridLinkClientOptions { Timeout = longest });
+
+        Assert.Equal("Amy", (await client.Account.GetInfoAsync(Token)).Username);
+
+        foreach (var tooLong in new[] { longest + TimeSpan.FromMilliseconds(1), TimeSpan.MaxValue })
+        {
+            var exception = Assert.Throws<ArgumentException>(() => new DebridLinkClient("test-key", new DebridLinkClientOptions { Timeout = tooLong }));
+
+            Assert.Equal("Timeout", exception.ParamName);
+        }
+    }
+
+    [Fact]
     public async Task AnInfiniteTimeoutIsAllowed()
     {
         var client = FakeApiHandler.ReturningValue(Account).Client(new DebridLinkClientOptions { Timeout = Timeout.InfiniteTimeSpan });

@@ -137,7 +137,7 @@ var client = new DebridLinkClient(new HttpClient(), apiKey, options);
 ```
 
 Without an `HttpClient` a shared static client is used, so creating many clients does not leak sockets.
-The options are validated and copied when the client is created.
+The options are validated and copied when the client is created. A `Timeout` can be at most 49 days.
 
 ## Errors
 
