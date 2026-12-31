@@ -54,7 +54,7 @@ public class JsonTests
 
         foreach (var type in Enum.GetValues<HostType>())
         {
-            var json = JsonSerializer.Serialize(new DownloaderHost[] { new() { Type = type } }, Context.DownloaderHostArray);
+            var json = JsonSerializer.Serialize([new DownloaderHost { Type = type }], Context.DownloaderHostArray);
             Assert.Equal(type, JsonSerializer.Deserialize(json, Context.DownloaderHostArray)![0].Type);
         }
     }

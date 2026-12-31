@@ -25,8 +25,8 @@ public class DebridLinkClientTests
     [Fact]
     public void MissingArgumentsAreRejected()
     {
-        Assert.Equal("options", Assert.Throws<ArgumentNullException>(() => new DebridLinkClient("test-key", (DebridLinkClientOptions)null!)).ParamName);
-        Assert.Equal("httpClient", Assert.Throws<ArgumentNullException>(() => new DebridLinkClient((HttpClient)null!, "test-key")).ParamName);
+        Assert.Equal("options", Assert.Throws<ArgumentNullException>(() => new DebridLinkClient("test-key", null!)).ParamName);
+        Assert.Equal("httpClient", Assert.Throws<ArgumentNullException>(() => new DebridLinkClient(null!, "test-key")).ParamName);
     }
 
     [Theory]
