@@ -1,22 +1,20 @@
 using DebridLinkSharp;
-using DebridLinkSharp.Models;
 using DebridLinkSharp.Models.Account;
 
 namespace Examples;
 
-// Shows who the API key belongs to and everything Debrid-Link tells about the account, in sections.
-// An OAuth2 access token needs the scope get.account for this.
-internal static class AccountInfoExample
+public static class AccountInfoExample
 {
-    public static async Task RunAsync(string apiKey)
+    public static void Run() => Settings.Run(RunAsync);
+
+    private static async Task RunAsync(string apiKey)
     {
         var client = new DebridLinkClient(apiKey);
 
         try
         {
-            AccountInfo account = await client.Account.GetInfoAsync();
+            var account = await client.Account.GetInfoAsync();
 
-            // PremiumLeft is always zero for a free account. For a lifetime account there is no end to wait for.
             var premium = account.AccountType switch
             {
                 AccountType.Free => "none",
@@ -56,11 +54,10 @@ internal static class AccountInfoExample
         }
         catch (DebridLinkException ex)
         {
-            Console.WriteLine(ErrorAdvice.Describe(ex));
+            Console.WriteLine(ex.Message);
         }
     }
 
-    // A blank line, the title and a line below it.
     private static void Section(string title)
     {
         Console.WriteLine();

@@ -1,4 +1,4 @@
-namespace Examples;
+namespace Examples.Helpers;
 
 internal static class Format
 {

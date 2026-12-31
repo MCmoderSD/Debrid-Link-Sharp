@@ -2,26 +2,24 @@ using DebridLinkSharp;
 
 namespace Examples;
 
-// Removes links from the account. The ids are the ones that the list example prints, separated by commas.
-internal static class RemoveLinksExample
+public static class RemoveLinksExample
 {
-    public static async Task RunAsync(string apiKey, string idList)
-    {
-        var ids = idList.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (ids.Length == 0)
-        {
-            Console.WriteLine("Pass at least one link id, several ones separated by commas.");
-            return;
-        }
+    public static void Run() => Settings.RunWithLink(RunAsync);
+    public static void RunAll() => Settings.Run(RunAllAsync);
 
+    // Adds your link and removes exactly that entry again.
+    private static async Task RunAsync(string apiKey, string link)
+    {
         var client = new DebridLinkClient(apiKey);
 
         try
         {
-            // The answer has the ids of the links that were removed.
-            var removed = await client.Downloader.RemoveAsync(ids);
+            var added = await client.Downloader.AddAsync(link);
 
-            Console.WriteLine($"Removed {removed.Count} of {ids.Length} link(s):");
+            // The answer has the ids of the links that were removed.
+            var removed = await client.Downloader.RemoveAsync(added.Select(item => item.Id));
+
+            Console.WriteLine($"Removed {removed.Count} of {added.Count} link(s):");
             foreach (var id in removed)
             {
                 Console.WriteLine($"  {id}");
@@ -29,7 +27,24 @@ internal static class RemoveLinksExample
         }
         catch (DebridLinkException ex)
         {
-            Console.WriteLine(ErrorAdvice.Describe(ex));
+            Console.WriteLine(ex.Message);
+        }
+    }
+
+    // Removes every link that is currently in the account.
+    private static async Task RunAllAsync(string apiKey)
+    {
+        var client = new DebridLinkClient(apiKey);
+
+        try
+        {
+            var removed = await client.Downloader.RemoveAllAsync();
+
+            Console.WriteLine($"Removed {removed.Count} link(s).");
+        }
+        catch (DebridLinkException ex)
+        {
+            Console.WriteLine(ex.Message);
         }
     }
 }
