@@ -5,7 +5,6 @@ namespace Examples;
 public static class AddLinkExample
 {
     public static void Run() => Settings.RunWithLink((apiKey, link) => RunAsync(apiKey, link, password: null, ip: null));
-    // Fill in the password of a protected file, and the IP of the machine that downloads it.
     public static void RunWithOptions() => Settings.RunWithLink((apiKey, link) => RunAsync(apiKey, link, password: null, ip: null));
 
     private static async Task RunAsync(string apiKey, string url, string? password, string? ip)
