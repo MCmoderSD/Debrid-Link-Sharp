@@ -85,14 +85,7 @@ public sealed class DownloaderApi
     public async Task<IReadOnlyList<string>> RemoveAllAsync(CancellationToken cancellationToken = default)
     {
         var links = await ListAllAsync(null, cancellationToken).ConfigureAwait(false);
-        var removed = new List<string>(links.Count);
-
-        foreach (var batch in SplitForRemoval(links.Select(link => link.Id)))
-        {
-            removed.AddRange(await RemoveAsync(batch, cancellationToken).ConfigureAwait(false));
-        }
-
-        return removed;
+        return links.Count == 0 ? [] : await RemoveAsync(links.Select(link => link.Id), cancellationToken).ConfigureAwait(false);
     }
 
     public Task<IReadOnlyList<DownloaderHost>> GetHostsAsync(IEnumerable<HostType>? types = null, CancellationToken cancellationToken = default)
@@ -162,10 +155,18 @@ public sealed class DownloaderApi
 
     private async Task<IReadOnlyList<string>> RemoveCoreAsync(List<string> ids, CancellationToken cancellationToken)
     {
-        var path = $"downloader/{string.Join(',', ids.Select(Uri.EscapeDataString))}/remove";
-        var value = await _http.SendAsync(HttpMethod.Delete, path, null, cancellationToken).ConfigureAwait(false);
-        var removed = DebridLinkHttp.Deserialize(value, DebridLinkJsonContext.Default.StringArray, "a list of ids");
-        DebridLinkHttp.RequireNoNulls(removed, "a list of ids");
+        var removed = new List<string>(ids.Count);
+
+        // The ids go into the path, so many of them take several requests.
+        foreach (var batch in SplitForRemoval(ids))
+        {
+            var path = $"downloader/{string.Join(',', batch.Select(Uri.EscapeDataString))}/remove";
+            var value = await _http.SendAsync(HttpMethod.Delete, path, null, cancellationToken).ConfigureAwait(false);
+            var answer = DebridLinkHttp.Deserialize(value, DebridLinkJsonContext.Default.StringArray, "a list of ids");
+            DebridLinkHttp.RequireNoNulls(answer, "a list of ids");
+            removed.AddRange(answer);
+        }
+
         return removed;
     }
 
