@@ -203,7 +203,17 @@ Without an `apiKey` there, the environment variable `DEBRID_LINK_API_KEY` is use
 
 ## Tests
 
-The test project `tests/DebridLinkSharp.Tests` is set up like the one of DLC-Sharp (xUnit v3 on .NET 11, coverage with `Microsoft.Testing.Extensions.CodeCoverage`). The tests themselves follow in a later release.
+```bash
+dotnet test
+```
+
+The tests use xUnit v3 on .NET 11. They need no network and no API key: a fake `HttpMessageHandler` plays the API.
+
+The CI writes the line and branch coverage of `DebridLinkSharp.dll` into the summary of the run. Source-generated code (the JSON serializers) is not counted, and neither are the examples. To measure it:
+
+```bash
+dotnet test -- --coverage --coverage-output-format cobertura --coverage-settings tests/DebridLinkSharp.Tests/coverage.config
+```
 
 ## License
 
