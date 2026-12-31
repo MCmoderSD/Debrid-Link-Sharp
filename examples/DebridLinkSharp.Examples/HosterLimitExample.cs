@@ -9,7 +9,9 @@ internal static class HosterLimitExample
 {
     public static async Task RunAsync(string apiKey, string name)
     {
-        if (!Enum.TryParse<Hoster>(name, ignoreCase: true, out var hoster) || hoster is Hoster.Unknown or Hoster.Other)
+        // TryParse also takes numbers and comma lists, so the result has to be a defined host with the name that was typed.
+        if (!Enum.TryParse<Hoster>(name, ignoreCase: true, out var hoster) || !Enum.IsDefined(hoster)
+            || !name.Equals(hoster.ToString(), StringComparison.OrdinalIgnoreCase) || hoster is Hoster.Unknown or Hoster.Other)
         {
             Console.WriteLine($"{name} is not a host. Use the name of a Hoster, for example RapidGator or Mega.");
             return;

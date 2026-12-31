@@ -16,7 +16,7 @@ internal static class Program
         ["hosts"] = new Example("hosts", "List the hosts that Debrid-Link supports", false, (apiKey, _) => HostsExample.RunAsync(apiKey)),
         ["remove"] = new Example("remove <id[,id...]>", "Remove links from the account by id", true, (apiKey, ids) => RemoveLinksExample.RunAsync(apiKey, ids!)),
         ["account"] = new Example("account", "Show everything Debrid-Link tells about the account, in sections", false, (apiKey, _) => AccountInfoExample.RunAsync(apiKey)),
-        ["add-options"] = new Example("add-options <link> [password] [ip]", "Add a link with a password and an IP (- skips the password)", true, (apiKey, arguments) => AddLinkOptionsExample.RunAsync(apiKey, arguments!)),
+        ["add-options"] = new Example("add-options <link> [ip]", "Add a link with an IP and, from DEBRID_LINK_FILE_PASSWORD, a file password", true, (apiKey, arguments) => AddLinkOptionsExample.RunAsync(apiKey, arguments!)),
         ["list-all"] = new Example("list-all [ip]", "Read every link of the account with one call", false, (apiKey, ip) => ListAllExample.RunAsync(apiKey, ip)),
         ["list-pages"] = new Example("list-pages [perPage] [ip]", "Read the links page by page, with page, perPage and ip", false, (apiKey, arguments) => ListPagesExample.RunAsync(apiKey, arguments)),
         ["list-ids"] = new Example("list-ids <id[,id...]>", "Look up some links by id", true, (apiKey, ids) => ListByIdsExample.RunAsync(apiKey, ids!)),
@@ -29,7 +29,9 @@ internal static class Program
 
     private static async Task<int> Main(string[] args)
     {
-        if (args.Length < 1 || !Examples.TryGetValue(args[0], out var example) || (example.NeedsArgument && args.Length < 2))
+        // Every <...> or [...] in a usage stands for one argument, so more arguments than spaces in it are a mistake.
+        if (args.Length < 1 || !Examples.TryGetValue(args[0], out var example) || (example.NeedsArgument && args.Length < 2)
+            || args.Length - 1 > example.Usage.Count(character => character == ' '))
         {
             PrintUsage();
             return 1;

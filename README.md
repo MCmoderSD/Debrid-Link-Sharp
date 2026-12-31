@@ -190,7 +190,7 @@ dotnet run --project examples/DebridLinkSharp.Examples -- limits
 dotnet run --project examples/DebridLinkSharp.Examples -- limits-all
 dotnet run --project examples/DebridLinkSharp.Examples -- hosts
 dotnet run --project examples/DebridLinkSharp.Examples -- remove <id[,id...]>
-dotnet run --project examples/DebridLinkSharp.Examples -- add-options https://hoster.example/file/abc <password> <ip>
+dotnet run --project examples/DebridLinkSharp.Examples -- add-options https://hoster.example/file/abc <ip>
 dotnet run --project examples/DebridLinkSharp.Examples -- list-all
 dotnet run --project examples/DebridLinkSharp.Examples -- list-pages 50
 dotnet run --project examples/DebridLinkSharp.Examples -- list-ids <id[,id...]>
@@ -210,7 +210,7 @@ dotnet run --project examples/DebridLinkSharp.Examples -- errors
 | `limits-all`     | Show the daily limits of every host                                                                                 |
 | `hosts`          | List the hosts that Debrid-Link supports, with their type and status                                                |
 | `remove`         | Remove links from the account by id, separated by commas                                                            |
-| `add-options`    | Add a link with a password (for a protected file) and an IP (for the CDN choice); `-` skips the password            |
+| `add-options`    | Add a link with an IP (for the CDN choice) and a file password from `DEBRID_LINK_FILE_PASSWORD`                     |
 | `list-all`       | Read every link of the account with one call (`ListAllAsync`), grouped by host                                      |
 | `list-pages`     | Read the links page by page with `page`, `perPage` and `ip`, and follow `Next`                                      |
 | `list-ids`       | Look up some links by id, to see whether they are still there or have expired                                       |

@@ -30,6 +30,7 @@ internal static class RemoveAllExample
                 return;
             }
 
+            // RemoveAllAsync reads the list again, so it can remove another number than the one shown above.
             removing = true;
             var removed = await client.Downloader.RemoveAllAsync();
 
