@@ -14,32 +14,25 @@ public static class ListLinksExample
     {
         var client = new DebridLinkClient(apiKey);
 
-        try
+        var page = await client.Downloader.ListAsync();
+
+        Console.WriteLine($"Page {page.Page + 1} of {Math.Max(page.Pages, 1)}, {page.Items.Count} link(s)");
+
+        foreach (var link in page.Items)
         {
-            var page = await client.Downloader.ListAsync();
-
-            Console.WriteLine($"Page {page.Page + 1} of {Math.Max(page.Pages, 1)}, {page.Items.Count} link(s)");
-
-            foreach (var link in page.Items)
-            {
-                Console.WriteLine();
-                Console.WriteLine($"  {link.Name}");
-                Console.WriteLine($"    Id      {link.Id}");
-                Console.WriteLine($"    Host    {link.Host}");
-                Console.WriteLine($"    Size    {Format.Size(link.Size)}");
-                Console.WriteLine($"    Added   {link.Created:u}");
-                Console.WriteLine($"    Status  {Status(link)}");
-            }
-
-            if (page.HasNext)
-            {
-                Console.WriteLine();
-                Console.WriteLine($"There is more: call ListAsync(page: {page.Next}) for the next page.");
-            }
+            Console.WriteLine();
+            Console.WriteLine($"  {link.Name}");
+            Console.WriteLine($"    Id      {link.Id}");
+            Console.WriteLine($"    Host    {link.Host}");
+            Console.WriteLine($"    Size    {Format.Size(link.Size)}");
+            Console.WriteLine($"    Added   {link.Created:u}");
+            Console.WriteLine($"    Status  {Status(link)}");
         }
-        catch (DebridLinkException ex)
+
+        if (page.HasNext)
         {
-            Console.WriteLine(ex.Message);
+            Console.WriteLine();
+            Console.WriteLine($"There is more: call ListAsync(page: {page.Next}) for the next page.");
         }
     }
 
@@ -48,38 +41,26 @@ public static class ListLinksExample
     {
         var client = new DebridLinkClient(apiKey);
 
-        try
-        {
-            var page = 0;
+        var page = 0;
 
-            while (true)
+        while (true)
+        {
+            var result = await client.Downloader.ListAsync(page, perPage, ip);
+
+            // Next and Previous are page numbers, or -1 if there is none. HasNext and HasPrevious say the same.
+            Console.WriteLine($"Page {result.Page + 1} of {Math.Max(result.Pages, 1)}: {result.Items.Count} link(s), next {(result.HasNext ? result.Next : "none")}, previous {(result.HasPrevious ? result.Previous : "none")}");
+
+            foreach (var link in result.Items)
             {
-                var result = await client.Downloader.ListAsync(page, perPage, ip);
-
-                // Next and Previous are page numbers, or -1 if there is none. HasNext and HasPrevious say the same.
-                Console.WriteLine($"Page {result.Page + 1} of {Math.Max(result.Pages, 1)}: {result.Items.Count} link(s), next {(result.HasNext ? result.Next : "none")}, previous {(result.HasPrevious ? result.Previous : "none")}");
-
-                foreach (var link in result.Items)
-                {
-                    Console.WriteLine($"  {link.Id}  {link.Name}");
-                }
-
-                if (!result.HasNext)
-                {
-                    break;
-                }
-
-                page = result.Next;
+                Console.WriteLine($"  {link.Id}  {link.Name}");
             }
-        }
-        catch (ArgumentException ex)
-        {
-            // For example a perPage below 20 or above 500: the library refuses it before it sends anything.
-            Console.WriteLine(ex.Message);
-        }
-        catch (DebridLinkException ex)
-        {
-            Console.WriteLine(ex.Message);
+
+            if (!result.HasNext)
+            {
+                break;
+            }
+
+            page = result.Next;
         }
     }
 
@@ -88,25 +69,14 @@ public static class ListLinksExample
     {
         var client = new DebridLinkClient(apiKey);
 
-        try
-        {
-            var links = await client.Downloader.ListAllAsync(ip);
+        var links = await client.Downloader.ListAllAsync(ip);
 
-            Console.WriteLine($"{links.Count} link(s), {Format.Size(links.Sum(link => link.Size))} in total, {links.Count(link => link.Expired)} expired");
-            Console.WriteLine();
+        Console.WriteLine($"{links.Count} link(s), {Format.Size(links.Sum(link => link.Size))} in total, {links.Count(link => link.Expired)} expired");
+        Console.WriteLine();
 
-            foreach (var group in links.GroupBy(link => link.Host).OrderByDescending(group => group.Count()))
-            {
-                Console.WriteLine($"  {group.Key,-20}{group.Count(),5} link(s)  {Format.Size(group.Sum(link => link.Size))}");
-            }
-        }
-        catch (ArgumentException ex)
+        foreach (var group in links.GroupBy(link => link.Host).OrderByDescending(group => group.Count()))
         {
-            Console.WriteLine(ex.Message);
-        }
-        catch (DebridLinkException ex)
-        {
-            Console.WriteLine(ex.Message);
+            Console.WriteLine($"  {group.Key,-20}{group.Count(),5} link(s)  {Format.Size(group.Sum(link => link.Size))}");
         }
     }
 
@@ -115,30 +85,23 @@ public static class ListLinksExample
     {
         var client = new DebridLinkClient(apiKey);
 
-        try
+        var ids = (await client.Downloader.ListAsync()).Items.Take(3).Select(link => link.Id).ToArray();
+        if (ids.Length == 0)
         {
-            var ids = (await client.Downloader.ListAsync()).Items.Take(3).Select(link => link.Id).ToArray();
-            if (ids.Length == 0)
-            {
-                Console.WriteLine("No ids to look up. Add a link first.");
-                return;
-            }
-
-            // perPage 500 is the most a page can have, so all the ids come back on the first page.
-            var result = await client.Downloader.ListAsync(perPage: 500, ids: ids);
-
-            foreach (var id in ids)
-            {
-                var link = result.Items.FirstOrDefault(item => item.Id == id);
-
-                Console.WriteLine(link == null
-                    ? $"  {id}  not found (removed, or never added)"
-                    : $"  {id}  {link.Name}  {Status(link)}");
-            }
+            Console.WriteLine("No ids to look up. Add a link first.");
+            return;
         }
-        catch (DebridLinkException ex)
+
+        // perPage 500 is the most a page can have, so all the ids come back on the first page.
+        var result = await client.Downloader.ListAsync(perPage: 500, ids: ids);
+
+        foreach (var id in ids)
         {
-            Console.WriteLine(ex.Message);
+            var link = result.Items.FirstOrDefault(item => item.Id == id);
+
+            Console.WriteLine(link == null
+                ? $"  {id}  not found (removed, or never added)"
+                : $"  {id}  {link.Name}  {Status(link)}");
         }
     }
 

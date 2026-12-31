@@ -44,7 +44,7 @@ internal sealed class DebridLinkHttp(HttpClient httpClient, string apiKey, Debri
             {
                 throw new DebridLinkServiceException(
                     DebridLinkServiceError.Timeout,
-                    $"Debrid-Link did not answer within {options.Timeout}.",
+                    "Debrid-Link did not answer in time.",
                     innerException: ex);
             }
             catch (HttpRequestException ex)
