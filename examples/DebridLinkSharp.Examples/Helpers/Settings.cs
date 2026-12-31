@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using DebridLinkSharp;
 
 namespace Examples.Helpers;
 
@@ -25,7 +26,14 @@ internal static class Settings
             return;
         }
 
-        example(ApiKey).GetAwaiter().GetResult();
+        try
+        {
+            example(ApiKey).GetAwaiter().GetResult();
+        }
+        catch (Exception ex) when (ex is DebridLinkException or ArgumentException)
+        {
+            Console.WriteLine(ex.Message);
+        }
     }
 
     public static void RunWithLink(Func<string, string, Task> example) => Run(apiKey =>

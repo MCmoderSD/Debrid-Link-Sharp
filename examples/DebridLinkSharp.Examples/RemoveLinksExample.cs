@@ -12,22 +12,15 @@ public static class RemoveLinksExample
     {
         var client = new DebridLinkClient(apiKey);
 
-        try
-        {
-            var added = await client.Downloader.AddAsync(link);
+        var added = await client.Downloader.AddAsync(link);
 
-            // The answer has the ids of the links that were removed.
-            var removed = await client.Downloader.RemoveAsync(added.Select(item => item.Id));
+        // The answer has the ids of the links that were removed.
+        var removed = await client.Downloader.RemoveAsync(added.Select(item => item.Id));
 
-            Console.WriteLine($"Removed {removed.Count} of {added.Count} link(s):");
-            foreach (var id in removed)
-            {
-                Console.WriteLine($"  {id}");
-            }
-        }
-        catch (DebridLinkException ex)
+        Console.WriteLine($"Removed {removed.Count} of {added.Count} link(s):");
+        foreach (var id in removed)
         {
-            Console.WriteLine(ex.Message);
+            Console.WriteLine($"  {id}");
         }
     }
 
@@ -36,15 +29,8 @@ public static class RemoveLinksExample
     {
         var client = new DebridLinkClient(apiKey);
 
-        try
-        {
-            var removed = await client.Downloader.RemoveAllAsync();
+        var removed = await client.Downloader.RemoveAllAsync();
 
-            Console.WriteLine($"Removed {removed.Count} link(s).");
-        }
-        catch (DebridLinkException ex)
-        {
-            Console.WriteLine(ex.Message);
-        }
+        Console.WriteLine($"Removed {removed.Count} link(s).");
     }
 }
