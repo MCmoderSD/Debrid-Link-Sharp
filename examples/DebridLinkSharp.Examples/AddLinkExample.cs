@@ -2,11 +2,10 @@ using DebridLinkSharp;
 
 namespace Examples;
 
-// The simplest use: add a hoster link and print what Debrid-Link returns.
-// Two kinds of errors can happen: the API refuses the link, or it cannot be used at all.
-// Both derive from DebridLinkException, so a single catch (DebridLinkException) handles them. ErrorAdvice turns them into a line of advice.
-internal static class AddLinkExample
+public static class AddLinkExample
 {
+    public static void Run() => Settings.RunWithLink(RunAsync);
+
     public static async Task RunAsync(string apiKey, string url)
     {
         // One client can be created once and reused for many requests, also from several threads.

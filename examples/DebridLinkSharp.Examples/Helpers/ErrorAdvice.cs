@@ -1,6 +1,6 @@
 using DebridLinkSharp;
 
-namespace Examples;
+namespace Examples.Helpers;
 
 // Turns the exceptions of the library into one line of advice.
 // DebridLinkException is closed: the compiler checks that the switch covers both kinds, so it needs no default arm.
@@ -15,7 +15,7 @@ internal static class ErrorAdvice
     // The API answered with an error. ErrorCode tells which one, DebridLinkErrors lists the known codes.
     private static string Advice(DebridLinkApiException ex) => ex.ErrorCode switch
     {
-        // All
+        // All  
         DebridLinkErrors.UnknownEndpoint => "The API does not know this endpoint. The library may be out of date.",
         DebridLinkErrors.InternalError => "Debrid-Link had an internal error. Try again later.",
         DebridLinkErrors.BadToken => "The API key is invalid or expired. Create a new one.",

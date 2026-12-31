@@ -6,8 +6,10 @@ namespace Examples;
 // BadTokenException, FloodDetectedException, MaxLinkException and so on. DebridLinkApiException catches every other API error, also a code that this version does not know yet,
 // so it comes after the specific ones. DebridLinkServiceException is the other kind: there was no usable answer at all.
 // The example uses a key that is not valid on purpose, so the API answers badToken, and the first catch handles it. It does not use your API key.
-internal static class SpecificErrorsExample
+public static class SpecificErrorsExample
 {
+    public static void Run() => RunAsync().GetAwaiter().GetResult();
+
     public static async Task RunAsync()
     {
         var client = new DebridLinkClient("this-key-is-not-valid");

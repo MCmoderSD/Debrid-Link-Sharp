@@ -4,8 +4,10 @@ namespace Examples;
 
 // Removes EVERY link of the account with RemoveAllAsync. Because that is a lot to lose, the example says how many links it is and only goes on if you type the confirmation.
 // RemoveAllAsync reads all the ids first and then removes them, in as few requests as fit into a URL.
-internal static class RemoveAllExample
+public static class RemoveAllExample
 {
+    public static void Run() => Settings.Run(RunAsync);
+
     public static async Task RunAsync(string apiKey)
     {
         var client = new DebridLinkClient(apiKey);
@@ -23,8 +25,8 @@ internal static class RemoveAllExample
             Console.WriteLine($"This removes all {links.Count} link(s) of the account.");
             Console.Write("Type \"remove all\" to go on: ");
 
-            // Without a terminal (input from a pipe) there is nobody to confirm, so nothing is removed.
-            if (Console.IsInputRedirected || Console.ReadLine()?.Trim() != "remove all")
+            // Anything but the exact words, also the end of the input, removes nothing.
+            if (Console.ReadLine()?.Trim() != "remove all")
             {
                 Console.WriteLine("Nothing was removed.");
                 return;

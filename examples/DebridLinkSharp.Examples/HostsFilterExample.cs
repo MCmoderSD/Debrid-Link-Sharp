@@ -5,8 +5,10 @@ namespace Examples;
 
 // Lists the hosts of some types only. A host is of the type Host (a file host), Stream (a streaming site) or Protect.
 // Without types, GetHostsAsync gives every host. Unknown cannot be asked for, and neither can an empty list.
-internal static class HostsFilterExample
+public static class HostsFilterExample
 {
+    public static void Run() => Settings.Run(apiKey => RunAsync(apiKey, "host,stream"));
+
     public static async Task RunAsync(string apiKey, string typeList)
     {
         var types = new List<HostType>();

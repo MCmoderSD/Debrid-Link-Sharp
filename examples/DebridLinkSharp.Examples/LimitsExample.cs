@@ -2,10 +2,12 @@ using DebridLinkSharp;
 
 namespace Examples;
 
-// Shows the daily limits of the downloader and how much of them is used.
-// By default the answer has the hosts that the account uses right now. With all, it has every host.
-internal static class LimitsExample
+public static class LimitsExample
 {
+    public static void Run() => Settings.Run(apiKey => RunAsync(apiKey));
+
+    public static void RunAll() => Settings.Run(apiKey => RunAsync(apiKey, all: true));
+
     public static async Task RunAsync(string apiKey, bool all = false)
     {
         var client = new DebridLinkClient(apiKey);
@@ -20,7 +22,7 @@ internal static class LimitsExample
             Console.WriteLine();
             if (limits.Hosters.Count == 0)
             {
-                Console.WriteLine(all ? "The answer has no hosts." : "No host is used right now. Run limits-all to see every host.");
+                Console.WriteLine(all ? "The answer has no hosts." : "No host is used right now. Pass all to see every host.");
                 return;
             }
 

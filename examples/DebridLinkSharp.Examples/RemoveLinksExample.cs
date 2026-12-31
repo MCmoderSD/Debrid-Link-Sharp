@@ -2,9 +2,23 @@ using DebridLinkSharp;
 
 namespace Examples;
 
-// Removes links from the account. The ids are the ones that the list example prints, separated by commas.
-internal static class RemoveLinksExample
+public static class RemoveLinksExample
 {
+    public static void Run() => Settings.RunWithLink(AddAndRemoveAsync);
+
+    private static async Task AddAndRemoveAsync(string apiKey, string link)
+    {
+        try
+        {
+            var added = await new DebridLinkClient(apiKey).Downloader.AddAsync(link);
+            await RunAsync(apiKey, string.Join(',', added.Select(item => item.Id)));
+        }
+        catch (DebridLinkException ex)
+        {
+            Console.WriteLine(ErrorAdvice.Describe(ex));
+        }
+    }
+
     public static async Task RunAsync(string apiKey, string idList)
     {
         var ids = idList.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);

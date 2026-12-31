@@ -3,8 +3,10 @@ using DebridLinkSharp;
 namespace Examples;
 
 // Lists the hosts that Debrid-Link can generate download links for.
-internal static class HostsExample
+public static class HostsExample
 {
+    public static void Run() => Settings.Run(RunAsync);
+
     public static async Task RunAsync(string apiKey)
     {
         var client = new DebridLinkClient(apiKey);

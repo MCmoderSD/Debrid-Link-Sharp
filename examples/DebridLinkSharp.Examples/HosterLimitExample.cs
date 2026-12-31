@@ -3,10 +3,10 @@ using DebridLinkSharp.Models.Downloader;
 
 namespace Examples;
 
-// Looks up the limits of one host with DownloaderLimits.Get. The API sends limits only for some hosts and one entry (Other) for all the others together,
-// so Get gives the entry of the host, or the entry Other if the host has none of its own. Ask with all: true, because the default answer only has the hosts in use.
-internal static class HosterLimitExample
+public static class HosterLimitExample
 {
+    public static void Run() => Settings.Run(apiKey => RunAsync(apiKey, "RapidGator"));
+
     public static async Task RunAsync(string apiKey, string name)
     {
         // TryParse also takes numbers and comma lists, so the result has to be a defined host with the name that was typed.

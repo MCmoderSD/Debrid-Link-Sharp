@@ -3,8 +3,10 @@ using DebridLinkSharp;
 namespace Examples;
 
 // The settings of the client: the options (BaseUrl and Timeout), your own HttpClient, and a CancellationToken for a single call.
-internal static class ClientOptionsExample
+public static class ClientOptionsExample
 {
+    public static void Run() => Settings.Run(RunAsync);
+
     public static async Task RunAsync(string apiKey)
     {
         // The options are checked when the client is created, and copied. An invalid value throws at once, not at the first call.

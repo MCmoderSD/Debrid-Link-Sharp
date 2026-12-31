@@ -4,8 +4,10 @@ using DebridLinkSharp.Models.Downloader;
 namespace Examples;
 
 // Lists the links that were added to the account. The list comes in pages, this example shows the first one.
-internal static class ListLinksExample
+public static class ListLinksExample
 {
+    public static void Run() => Settings.Run(RunAsync);
+
     public static async Task RunAsync(string apiKey)
     {
         var client = new DebridLinkClient(apiKey);

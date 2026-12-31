@@ -2,10 +2,10 @@ using DebridLinkSharp;
 
 namespace Examples;
 
-// AddAsync with both of its options: password for a file that the host protects, and ip for the machine that downloads the file (it helps Debrid-Link to choose a CDN).
-// Both are optional. The password is read from the environment, so it is not an argument of the command and can have spaces.
-internal static class AddLinkOptionsExample
+public static class AddLinkOptionsExample
 {
+    public static void Run() => Settings.RunWithLink(RunAsync);
+
     private const string PasswordVariable = "DEBRID_LINK_FILE_PASSWORD";
 
     public static async Task RunAsync(string apiKey, string argument)

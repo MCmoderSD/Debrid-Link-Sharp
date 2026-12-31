@@ -13,4 +13,8 @@
         <ProjectReference Include="..\..\DebridLinkSharp\DebridLinkSharp.csproj"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <Using Include="Examples.Helpers"/>
+    </ItemGroup>
+
 </Project>

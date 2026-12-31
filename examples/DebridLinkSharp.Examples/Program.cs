@@ -2,19 +2,16 @@ namespace Examples;
 
 internal static class Program
 {
-    private const string ApiKeyVariable = "DEBRID_LINK_API_KEY";
-
     private sealed record Example(string Usage, string Description, bool NeedsArgument, Func<string, string?, Task> Run);
 
-    // Every example gets the API key, which is read from the environment so it stays out of the shell history, and, if it needs one, an argument.
+    // Every example gets the API key (see Helpers/Settings.cs) and, if it needs one, an argument.
     private static readonly Dictionary<string, Example> Examples = new()
     {
         ["add"] = new Example("add <link>", "Add a hoster link and print the direct download URL", true, (apiKey, link) => AddLinkExample.RunAsync(apiKey, link!)),
         ["list"] = new Example("list", "List the links of the account (first page)", false, (apiKey, _) => ListLinksExample.RunAsync(apiKey)),
-        ["limits"] = new Example("limits", "Show the daily limits and how much of them is used", false, (apiKey, _) => LimitsExample.RunAsync(apiKey)),
-        ["limits-all"] = new Example("limits-all", "Show the daily limits of every host", false, (apiKey, _) => LimitsExample.RunAsync(apiKey, all: true)),
-        ["hosts"] = new Example("hosts", "List the hosts that Debrid-Link supports", false, (apiKey, _) => HostsExample.RunAsync(apiKey)),
         ["remove"] = new Example("remove <id[,id...]>", "Remove links from the account by id", true, (apiKey, ids) => RemoveLinksExample.RunAsync(apiKey, ids!)),
+        ["hosts"] = new Example("hosts", "List the hosts that Debrid-Link supports", false, (apiKey, _) => HostsExample.RunAsync(apiKey)),
+        ["limits"] = new Example("limits [all]", "Show the daily limits and how much of them is used (all: every host)", false, (apiKey, mode) => LimitsExample.RunAsync(apiKey, mode == "all")),
         ["account"] = new Example("account", "Show everything Debrid-Link tells about the account, in sections", false, (apiKey, _) => AccountInfoExample.RunAsync(apiKey)),
         ["add-options"] = new Example("add-options <link> [ip]", "Add a link with an IP and, from DEBRID_LINK_FILE_PASSWORD, a file password", true, (apiKey, arguments) => AddLinkOptionsExample.RunAsync(apiKey, arguments!)),
         ["list-all"] = new Example("list-all [ip]", "Read every link of the account with one call", false, (apiKey, ip) => ListAllExample.RunAsync(apiKey, ip)),
@@ -37,10 +34,10 @@ internal static class Program
             return 1;
         }
 
-        var apiKey = Environment.GetEnvironmentVariable(ApiKeyVariable);
-        if (string.IsNullOrWhiteSpace(apiKey))
+        var apiKey = Settings.ApiKey;
+        if (apiKey == "")
         {
-            Console.WriteLine($"Set the environment variable {ApiKeyVariable} to your Debrid-Link API key (https://debrid-link.com/webapp/apikey).");
+            Console.WriteLine(Settings.ApiKeyMissing);
             return 1;
         }
 
@@ -60,7 +57,7 @@ internal static class Program
         }
 
         Console.WriteLine();
-        Console.WriteLine($"The API key is read from the environment variable {ApiKeyVariable}.");
-        Console.WriteLine("Note: the key is sent to debrid-link.com.");
+        Console.WriteLine($"The API key is read from settings.json or the environment variable {Settings.ApiKeyVariable}.");
+        Console.WriteLine("Note: the key and everything you pass is sent to debrid-link.com.");
     }
 }

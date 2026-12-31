@@ -4,8 +4,10 @@ namespace Examples;
 
 // Reads the links page by page with ListAsync. page is the page to ask for (the first is 0), perPage is how many links a page has (20 to 500, Debrid-Link uses 100 if it is left out).
 // Use it when you do not want all the links at once. ListAllAsync does this loop for you.
-internal static class ListPagesExample
+public static class ListPagesExample
 {
+    public static void Run() => Settings.Run(apiKey => RunAsync(apiKey, "100"));
+
     public static async Task RunAsync(string apiKey, string? argument)
     {
         var parts = argument?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [];
