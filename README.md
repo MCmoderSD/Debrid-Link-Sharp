@@ -1,12 +1,14 @@
 # DebridLinkSharp
 
-A small .NET client for the **[Debrid-Link](https://debrid-link.com) API v2**. You give it a hoster link and get back the direct download URL, the file name, the size and the host as plain objects. It also reads your account: the account type, the premium time left, the points and the settings. You can also list and remove your links, and read the supported hosts and the daily limits.
+A small .NET client for the **[Debrid-Link](https://debrid-link.com) API v2**. You give it a hoster link and get back the direct download URL, the file name, the size and the host as plain objects. It also reads your account, your links, the supported hosts and the daily limits.
 
-- Targets `net11.0` and has no third-party dependencies: HTTP comes from `System.Net.Http`, JSON from `System.Text.Json`.
-- Plain model classes. The JSON handling uses serializers generated at compile time, so it needs no reflection.
-- Typed errors: the error codes of the API arrive as an exception with an `ErrorCode`.
+- .NET 11 with no third-party dependencies, AOT compatible
+- Plain model classes, JSON serializers generated at compile time
+- A typed exception for every error code of the API
 
-> **Not affiliated with Debrid-Link.** See [Known limits](#known-limits).
+**[Read the documentation in the Wiki](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki)**
+
+> Not affiliated with Debrid-Link.
 
 ## Installation
 
@@ -14,146 +16,34 @@ A small .NET client for the **[Debrid-Link](https://debrid-link.com) API v2**. Y
 dotnet add package DebridLinkSharp
 ```
 
-The package targets `net11.0`.
-
 ## Quick start
 
 ```csharp
 using DebridLinkSharp;
-using DebridLinkSharp.Models;
-using DebridLinkSharp.Models.Account;
-using DebridLinkSharp.Models.Downloader;
 
 // A private API key (https://debrid-link.com/webapp/apikey) or an OAuth2 access token.
 var client = new DebridLinkClient(apiKey);
 
-IReadOnlyList<DownloaderLink> links = await client.Downloader.AddAsync("https://hoster.example/file/abc");
-
-foreach (DownloaderLink link in links)
+// A normal link gives one entry, a folder link one entry per file.
+foreach (var link in await client.Downloader.AddAsync("https://hoster.example/file/abc"))
 {
     Console.WriteLine($"{link.Name}  {link.Size} bytes  {link.Host}");
     Console.WriteLine($"  {link.DownloadUrl}");
 }
 ```
 
-`AddAsync` always returns a list. A normal link gives one entry, a folder link gives one entry per file.
-One client can be reused for many requests and from several threads.
+## What it can do
 
-```csharp
-AccountInfo account = await client.Account.GetInfoAsync();
-
-Console.WriteLine($"{account.Username}: {account.AccountType}, {account.PremiumLeft.TotalDays:0} days of premium left, {account.Points} points");
-```
-
-```csharp
-// The links of the account, one page at a time. The first page is 0.
-PagedResult<DownloaderLink> page = await client.Downloader.ListAsync(page: 0);
-
-// Or all the links at once: the library reads the pages for you.
-IReadOnlyList<DownloaderLink> all = await client.Downloader.ListAllAsync();
-
-// Remove links by id. The answer has the ids that were removed.
-IReadOnlyList<string> removed = await client.Downloader.RemoveAsync(page.Items[0].Id);
-
-// The hosts that Debrid-Link supports, and the daily limits.
-IReadOnlyList<DownloaderHost> hosts = await client.Downloader.GetHostsAsync();
-DownloaderLimits limits = await client.Downloader.GetLimitsAsync();
-
-// The limits of all hosts, not only of the ones that the account uses right now.
-DownloaderLimits allLimits = await client.Downloader.GetLimitsAsync(all: true);
-
-// The limits of a single host, out of the answer with all hosts.
-HosterLimit? limit = allLimits.Get(Hoster.RapidGator);
-```
-
-### Endpoints
-
-| Area         | Method                                                                      | API endpoint                                                      |
-|--------------|-----------------------------------------------------------------------------|-------------------------------------------------------------------|
-| `Account`    | `GetInfoAsync(cancellationToken)`                                           | `GET /account/infos`                                              |
-| `Downloader` | `AddAsync(url, password?, ip?, cancellationToken)`                          | `POST /downloader/add`                                            |
-| `Downloader` | `ListAsync(page?, perPage?, ip?, ids?, cancellationToken)`                  | `GET /downloader/list`                                            |
-| `Downloader` | `ListAllAsync(ip?, cancellationToken)`                                      | `GET /downloader/list`, page by page                              |
-| `Downloader` | `RemoveAsync(id, cancellationToken)`, `RemoveAsync(ids, cancellationToken)` | `DELETE /downloader/{ids}/remove`                                 |
-| `Downloader` | `RemoveAllAsync(cancellationToken)`                                         | `GET /downloader/list`, then `DELETE /downloader/{ids}/remove`    |
-| `Downloader` | `GetHostsAsync(types?, cancellationToken)`                                  | `GET /downloader/hosts`                                           |
-| `Downloader` | `GetLimitsAsync(all?, cancellationToken)`                                   | `GET /downloader/limits`, with `all` `GET /downloader/limits/all` |
-
-More endpoints will follow, grouped by the areas of the API documentation (`Seedbox`, `Files`, ...).
-
-### The data model
-
-| Type               | Members                                                                                                                                                                               |
-|--------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `DownloaderLink`   | `Id`, `Name`, `Url`, `DownloadUrl`, `Host`, `Size`, `Chunk`, `Created`, `Expired`, `IsProcessing`                                                                                     |
-| `PagedResult<T>`   | `Items`, `Page`, `Pages`, `Next`, `Previous`, `HasNext`, `HasPrevious`                                                                                                                |
-| `DownloaderHost`   | `Name`, `Hoster`, `Type`, `Status`, `IsFree`, `IsOnline`, `Domains`, `Regexs`                                                                                                         |
-| `HostType`         | `Unknown`, `Host`, `Stream`, `Protect`                                                                                                                                                |
-| `Hoster`           | `Unknown`, `Other`, then a member for every file host (`RapidGator`, `Mega`, `OneFichier`, ...) and, at the end, for every streaming site (`Dailymotion`, `Soundcloud`, `Vimeo`, ...) |
-| `DownloaderLimits` | `UsagePercent`, `NextReset`, `Hosters`                                                                                                                                                |
-| `HosterLimit`      | `Hoster`, `DaySize`, `DayCount`                                                                                                                                                       |
-| `Limit`            | `Current`, `Value`                                                                                                                                                                    |
-| `AccountInfo`      | `Username`, `Email`, `EmailVerified`, `AccountType`, `PremiumLeft`, `Points`, `RegisterDate`, `ServerDetected`, `Settings`, `AvatarUrl` and `UpgradeAccountUrl`                       |
-| `AccountSettings`  | `Https`, `ThemeDark`, `HideOldLinks`, `Cdn`, `TwoFactorType`, `EmailsNews`, `EmailsAccount`, `EmailsSupport`, `IpVersion`                                                             |
-| `AccountType`      | `Free`, `Premium`, `LifetimePremium`                                                                                                                                                  |
-| `Cdn`              | `Unknown`, `Auto`, `Direct`, `Cloudflare`, `Scaleway`                                                                                                                                 |
-| `IpVersion`        | `Unknown`, `Auto`, `IPv4`                                                                                                                                                             |
-| `TwoFactorType`    | `Unknown`, `Email`, `Otp`                                                                                                                                                             |
-
-The account types are in the namespace `DebridLinkSharp.Models.Account`, the downloader types in `DebridLinkSharp.Models.Downloader` and `PagedResult<T>` in `DebridLinkSharp.Models`.
-
-`Size` can be an estimation of the final size. If `IsProcessing` is `true`, the file is still being prepared on the servers of Debrid-Link
-and it is better to wait before the download is started. `Created` is a `DateTimeOffset`. `Host` is a `Hoster`: a host that is not in the table gives `Hoster.Unknown`. `Name`, `Url` and `DownloadUrl` are always set. A link with `Expired` set has to be added again with `AddAsync`.
-
-`ListAsync` gives a `PagedResult<DownloaderLink>`. The first page is 0. `Next` and `Previous` are page numbers, or -1 if there is none. `perPage` has to be between 20 and 500 and `ids` takes at most 500 ids. The ids go into the URL, so 500 of them make about 21 KB: a server or proxy in between may refuse that, then ask for fewer. If `perPage` is left out, the API gives 100 links per page, newest first. A page that does not exist gives an empty list.
-
-`ListAllAsync` reads every page for you, 500 links per page to need as few requests as possible, and gives all the links in one list (it takes `ip` and a `cancellationToken`). A link that is added or removed while it reads can move between two pages, so the list can miss one. A link that comes on two pages is in the list once. If the API names a next page that is not after the current one, it stops with a `DebridLinkServiceException` (`InvalidResponse`).
-
-`GetHostsAsync` lists the hosts that Debrid-Link supports. A host is online when its `Status` is 1 or higher (`IsOnline`). `Type` is `Host` for file hosts and `Stream` for streaming sites, `Protect` has no entries at the moment. With a key the list has 167 hosts (54 file hosts and 113 streaming sites) at the time of writing. Without a key it has only 43 file hosts, and an invalid key gives `badToken`. Without `types`, the answer has every host. Pass some `HostType`s to ask for some of them, for example `[HostType.Host]` for the file hosts. `Name` is the name of the host as Debrid-Link sends it. `Hoster` is the same host as an enum, and `Unknown` if the enum does not have it, which is the case for a host that Debrid-Link added after the library was written.
-
-`RemoveAsync` takes one id or several and answers with the ids that it was asked to remove. The API does not say whether a link with that id existed: an id with the right form that belongs to no link comes back as well. An id with a wrong form gives `badIds` (the table of the documentation has `badId`). The ids go into the URL, so many of them take several requests, one after the other, each with as many ids as fit into a path of 8000 characters after the base URL. If a request fails, the ones before it have already removed their links: call `ListAllAsync` to see what is left.
-
-`RemoveAllAsync` removes all links of the account: it reads them with `ListAllAsync`, then removes them like `RemoveAsync` does and answers with all the ids. An account without links gives an empty list and no removal request. A link that is added after the list was read is not removed.
-
-`GetLimitsAsync` has the hosts that the account uses right now. With `all: true` it asks for the limits of all hosts (`/downloader/limits/all`). `UsagePercent` is a number from 0 to 100, `NextReset` is the time until the daily limits are reset (in most cases until the next day). The API sends both as a pair of numbers, `current` and `value`, and the library takes the one that matters. For every host, a `Limit` has `Current` (what is used today) and `Value` (the limit); `DaySize` is in bytes and `DayCount` in links.
-
-`Hoster` has a member for every host that Debrid-Link lists for a key when the library was written: 54 file hosts, then 113 streaming sites, 167 in all (the same split as the `Type` of a `DownloaderHost`). A host that is not in it is read as `Unknown`, so a new host does not make a call fail, but its name is not kept: the enum has to be extended then. The API sends the limits only for some hosts and one entry for all the others together, which the library calls `Hoster.Other`. `DownloaderLimits.Get(hoster)` gives the limits of one host out of an answer: the entry of the host, or the `Other` entry if the host has none of its own, or `null` if the answer has neither. Use it with `GetLimitsAsync(all: true)`, because the default answer only has the hosts that are in use.
-
-`PremiumLeft` is a `TimeSpan` and always zero for a free account. `RegisterDate` is a `DateOnly`. `Username`, `Email`, `Settings`, `AvatarUrl` and `UpgradeAccountUrl` are always set. `Email` is already masked by Debrid-Link (`p**d@deb*******k`). `UpgradeAccountUrl` and `AvatarUrl` are links specific to your account, so do not log or share them.
-
-`Cdn`, `IpVersion` and `TwoFactorType` of `AccountSettings` are enums with an `Unknown` member (the first one, so it is also the default). It is used when Debrid-Link sends no value or a value that this version does not know yet, so a new option there does not make the call fail.
-
-## Options
-
-```csharp
-var options = new DebridLinkClientOptions
-{
-    BaseUrl = new Uri("https://my-proxy.example/api/v2/"),  // default: https://debrid-link.com/api/v2/
-    Timeout = TimeSpan.FromSeconds(10),                     // default 30 seconds
-};
-
-// Optionally bring your own HttpClient (proxy, logging, IHttpClientFactory). It is not disposed.
-var client = new DebridLinkClient(new HttpClient(), apiKey, options);
-```
-
-Without an `HttpClient` a shared static client is used, so creating many clients does not leak sockets.
-The options are validated and copied when the client is created.
+| Method | What it does |
+|---|---|
+| `Account.GetInfoAsync` | [Account type, premium time, points and settings](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Account) |
+| `Downloader.AddAsync` | [Add a link and get the download URL](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Downloader-Links#addasync) |
+| `Downloader.ListAsync`, `ListAllAsync` | [Read your links, by page or all at once](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Downloader-Links#listasync) |
+| `Downloader.RemoveAsync`, `RemoveAllAsync` | [Remove some links, or all of them](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Downloader-Links#removeasync) |
+| `Downloader.GetHostsAsync` | [The supported hosts](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Hosts-and-Limits#gethostsasync) |
+| `Downloader.GetLimitsAsync` | [The daily limits](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Hosts-and-Limits#getlimitsasync) |
 
 ## Errors
-
-All exceptions derive from `DebridLinkException`. That class is `closed`: only the two exceptions below derive from it, so the compiler checks that a `switch` over a `DebridLinkException` covers both. It cannot be derived from outside the library.
-
-| Exception                    | When                                                                                                                                                                              |
-|------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `DebridLinkApiException`     | The API answered with an error. `ErrorCode` is the code of the API, for example `badToken`, `hostNotValid` or `maxLink` (see `DebridLinkErrors`). `StatusCode` is the HTTP status |
-| `DebridLinkServiceException` | The answer could not be used. Check `Error`: `Unreachable`, `Timeout` or `InvalidResponse` (not JSON, or not shaped like the documentation)                                       |
-| `OperationCanceledException` | Your `CancellationToken` was cancelled                                                                                                                                            |
-
-Invalid arguments are rejected before any request is sent.
-
-`DebridLinkErrors` has a constant for every error code of the documentation (All, Downloader, Seedbox and Oauth2), and every code has its own exception class that derives from `DebridLinkApiException`, for example `BadTokenException` or `MaxLinkException`. A code that this version does not know arrives as a plain `DebridLinkApiException`, so catch that one last. `BadIdsException` derives from `BadIdException`: the documentation has `badId`, the API answers `badIds`.
-
-`DebridLinkSharp.FileNotFoundException` has the same name as `System.IO.FileNotFoundException`, so write its full name when you catch it.
 
 ```csharp
 try
@@ -164,56 +54,30 @@ catch (MaxLinkException)
 {
     // The daily link limit is reached.
 }
-catch (DebridLinkApiException ex)
+catch (DebridLinkException ex)
 {
-    // Any other error of the API. ex.ErrorCode tells which.
+    // Any other error of the API, or no usable answer.
+    Console.WriteLine(ex.Message);
 }
 ```
 
-## Examples
+All exceptions and error codes are on the [Errors](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Errors) page.
 
-Short, runnable examples live in [examples/DebridLinkSharp.Examples](https://github.com/MCmoderSD/Debrid-Link-Sharp/tree/master/examples/DebridLinkSharp.Examples). Clone the repository, open it in [Rider](https://www.jetbrains.com/rider/), open an example file and click the icon next to one of its `Run...` methods, for example `RunAll` in `ListLinksExample.cs`. They need no arguments, only your API key and, to add a link, a hoster link. Copy `examples/DebridLinkSharp.Examples/settings.example.json` to `settings.json` in the same folder and fill them in (git ignores it):
+## Good to know
 
-```json
-{
-  "apiKey": "your-key",
-  "link": "https://hoster.example/file/abc"
-}
-```
+- **`RemoveAllAsync` removes every link of your account** without asking.
+- The library does not slow down or repeat requests. Too many of them block your account for about an hour (`floodDetected`).
+- Your API key and links are sent to `debrid-link.com`. A Debrid-Link account is for personal use.
+- Only the account and the downloader are implemented so far, see [Known limits](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Known-Limits).
 
-Without an `apiKey` there, the environment variable `DEBRID_LINK_API_KEY` is used.
+## Documentation
 
-| File                    | Run buttons                             | What they show                                                                            |
-|-------------------------|-----------------------------------------|-------------------------------------------------------------------------------------------|
-| `AccountInfoExample`    | `Run`                                   | Everything Debrid-Link tells about the account, in sections                               |
-| `AddLinkExample`        | `Run`, `RunWithOptions`                 | Add your link and print the direct download URL, also with a file password and an IP      |
-| `ListLinksExample`      | `Run`, `RunPages`, `RunAll`, `RunByIds` | The first page, page by page, every link at once, some links by id                        |
-| `RemoveLinksExample`    | `Run`, `RunAll`                         | Add your link and remove it again, or remove **every** link at once, without asking       |
-| `HostsExample`          | `Run`, `RunFiltered`                    | The supported hosts, all of them or of some types                                         |
-| `LimitsExample`         | `Run`, `RunAll`, `RunHoster`            | The daily limits of the hosts in use, of every host, or of one host                       |
-
-## Known limits
-
-- **Not the whole API:** Only the endpoints of the table above are implemented so far. Other endpoints (seedbox, ...) and OAuth2 helpers (device code, refresh token) follow.
-- **Network and privacy:** Every call sends your API key, and the link you add, to `debrid-link.com` over HTTPS. `BaseUrl` can be pointed at your own proxy.
-- **OAuth2 scopes:** With an OAuth2 access token instead of a private API key, the token needs the scope `get.account` for the account, and `post.downloader`, `get.downloader` and `delete.downloader` for adding, reading and removing links.
-- **Personal use:** The documentation of Debrid-Link says that the API is not meant to resell their services and that an account is for personal use.
-- **No rate limiting:** The library does not slow down or repeat requests. If you send too many requests, the API answers with `floodDetected` and blocks the account for about an hour, so space your requests yourself.
-- **Folders:** A folder link returns several entries. Each entry has its own `DownloadUrl`.
-
-## Tests
-
-```bash
-dotnet test
-```
-
-The tests use xUnit v3 on .NET 11. They need no network and no API key: a fake `HttpMessageHandler` plays the API.
-
-The CI writes the line and branch coverage of `DebridLinkSharp.dll` into the summary of the run. Source-generated code (the JSON serializers) is not counted, and neither are the examples. To measure it:
-
-```bash
-dotnet test -- --coverage --coverage-output-format cobertura --coverage-settings tests/DebridLinkSharp.Tests/coverage.config
-```
+| Page | |
+|---|---|
+| [Getting started](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Getting-Started) | API key, OAuth2 scopes, first calls |
+| [Client and options](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Client-and-Options) | `BaseUrl`, `Timeout`, your own `HttpClient` |
+| [Hoster list](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Hoster-List) | Every member of the `Hoster` enum |
+| [Examples and tests](https://github.com/MCmoderSD/Debrid-Link-Sharp/wiki/Examples-and-Tests) | Run the examples from your IDE |
 
 ## License
 
