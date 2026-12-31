@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace DebridLinkSharp.Models.Downloader;
 
 [SuppressMessage("ReSharper", "InconsistentNaming")]
+// The numbers follow the order: add a new host at the end, so that the others keep theirs.
 public enum Hoster
 {
     // No value, or a host that this version of the library does not know yet.

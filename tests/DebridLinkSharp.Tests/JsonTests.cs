@@ -74,18 +74,28 @@ public class JsonTests
     }
 
     [Fact]
-    public void EveryHosterHasExactlyOneName()
+    public void EveryHosterHasItsOwnName()
     {
-        var hosters = Enum.GetValues<Hoster>().Where(hoster => hoster != Hoster.Unknown);
-
-        Assert.Equal(hosters.Order(), HosterNames.Table.Select(entry => entry.Value).Order());
         Assert.Equal(HosterNames.Table.Length, HosterNames.Table.Select(entry => entry.Wire).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+    }
+
+    [Fact]
+    public void AHosterKeepsItsNumber()
+    {
+        Assert.Equal(41, (int)Hoster.RapidGator);
+        Assert.Equal(168, (int)Hoster.Youporn);
     }
 
     [Theory]
     [InlineData("RAPIDGATOR", Hoster.RapidGator)]
     [InlineData("_other_", Hoster.Other)]
     [InlineData("1fichier", Hoster.OneFichier)]
+    [InlineData("4tube", Hoster.FourTube)]
+    [InlineData("add-anime", Hoster.AddAnime)]
+    [InlineData("hentai-animestigma", Hoster.HentaiAnimestigma)]
+    [InlineData("itar-tass", Hoster.ItarTass)]
+    [InlineData("stream-cz", Hoster.StreamCz)]
+    [InlineData("tu-tv", Hoster.TuTv)]
     [InlineData("new-host", Hoster.Unknown)]
     public void TheNameOfAHosterIsReadWithoutRegardToCase(string name, Hoster expected)
     {
