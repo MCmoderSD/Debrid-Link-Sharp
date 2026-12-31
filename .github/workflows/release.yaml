@@ -61,7 +61,6 @@ jobs:
 
       - id: test
         name: Test
-        if: ${{ hashFiles('tests/**/*.csproj') != '' }}
         run: dotnet test DebridLinkSharp.slnx -c Release --no-build
 
       - id: pack
