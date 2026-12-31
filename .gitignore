@@ -22,5 +22,5 @@ TestResults/
 Thumbs.db
 desktop.ini
 
-# Your API key and link for the examples (copy settings.example.json)
+# Example settings
 examples/DebridLinkSharp.Examples/settings.json

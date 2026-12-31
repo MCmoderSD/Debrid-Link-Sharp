@@ -16,6 +16,7 @@ public enum Hoster
     Other,
 
 #pragma warning disable CS1591 // A comment per host would only repeat its name.
+
     // Hoster of the type Host: the file hosts
     ClickNUpload,
     DailyUploads,
