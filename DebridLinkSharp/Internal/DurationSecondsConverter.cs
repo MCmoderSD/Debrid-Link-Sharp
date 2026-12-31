@@ -16,7 +16,7 @@ internal sealed class DurationSecondsConverter : JsonConverter<TimeSpan>
         {
             return TimeSpan.FromSeconds(seconds);
         }
-        catch (ArgumentOutOfRangeException ex)
+        catch (Exception ex) when (ex is ArgumentOutOfRangeException or OverflowException)
         {
             throw new JsonException("The duration is outside the range that can be represented.", ex);
         }

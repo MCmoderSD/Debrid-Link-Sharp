@@ -79,7 +79,7 @@ internal sealed class ResetPeriodConverter : JsonConverter<TimeSpan>
         {
             return TimeSpan.FromSeconds(seconds);
         }
-        catch (OverflowException ex)
+        catch (Exception ex) when (ex is ArgumentOutOfRangeException or OverflowException)
         {
             throw new JsonException("The time until the next reset is outside the range that can be represented.", ex);
         }

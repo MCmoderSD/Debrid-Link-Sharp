@@ -50,55 +50,56 @@ public static class DebridLinkErrors
     public const string InvalidClient = "invalid_client";
 
     
-    private static readonly Dictionary<string, string> Descriptions = new()
+    internal static string? Describe(string errorCode)
     {
-        // All
-        [UnknownEndpoint] = "Unknown API endpoint.",
-        [InternalError] = "An internal error occurred, please retry later.",
-        [BadToken] = "The API key or access token is invalid or expired.",
-        [BadArguments] = "One or more parameters are missing or invalid.",
-        [FloodDetected] = "Too many requests, the account is blocked for about an hour.",
-        [FreeServerOverload] = "The free servers are overloaded, please retry later.",
-        [UnverifiedEmail] = "A free account has to verify its email address first.",
-        [BadId] = "The provided ID(s) are invalid.",
-        [BadIds] = "The provided ID(s) are invalid.",
-        [InfringingFile] = "The file is unavailable for legal reasons.",
+        return errorCode switch
+        {
+            // All
+            UnknownEndpoint => "Unknown API endpoint.",
+            InternalError => "An internal error occurred, please retry later.",
+            BadToken => "The API key or access token is invalid or expired.",
+            BadArguments => "One or more parameters are missing or invalid.",
+            FloodDetected => "Too many requests, the account is blocked for about an hour.",
+            FreeServerOverload => "The free servers are overloaded, please retry later.",
+            UnverifiedEmail => "A free account has to verify its email address first.",
+            BadId or BadIds => "The provided ID(s) are invalid.",
+            InfringingFile => "The file is unavailable for legal reasons.",
 
-        // Downloader
-        [NotDebrid] = "Unable to generate a download link for this link, please retry later.",
-        [HostNotValid] = "This host or domain is not supported.",
-        [FileNotFound] = "The file was not found on the host.",
-        [FileNotAvailable] = "The file is temporarily unavailable on the host.",
-        [BadFileUrl] = "The link format is invalid.",
-        [BadFilePassword] = "The file password is incorrect.",
-        [NotFreeHost] = "This host is not available for free users.",
-        [MaintenanceHost] = "This host is under maintenance, please retry later.",
-        [MaxLink] = "The daily link limit is reached.",
-        [MaxLinkHost] = "The daily link limit for this host is reached.",
-        [MaxData] = "The daily data limit is reached.",
-        [MaxDataHost] = "The daily data limit for this host is reached.",
+            // Downloader
+            NotDebrid => "Unable to generate a download link for this link, please retry later.",
+            HostNotValid => "This host or domain is not supported.",
+            FileNotFound => "The file was not found on the host.",
+            FileNotAvailable => "The file is temporarily unavailable on the host.",
+            BadFileUrl => "The link format is invalid.",
+            BadFilePassword => "The file password is incorrect.",
+            NotFreeHost => "This host is not available for free users.",
+            MaintenanceHost => "This host is under maintenance, please retry later.",
+            MaxLink => "The daily link limit is reached.",
+            MaxLinkHost => "The daily link limit for this host is reached.",
+            MaxData => "The daily data limit is reached.",
+            MaxDataHost => "The daily data limit for this host is reached.",
 
-        // Seedbox
-        [NotAddTorrent] = "The torrent could not be added.",
-        [TorrentTooBig] = "The torrent is too big or has too many files.",
-        [MaxTorrent] = "The maximum number of new torrents is reached.",
-        [BadTorrentFile] = "The torrent file is invalid.",
-        [MaxTransfer] = "The limit of simultaneous torrent transfers is reached.",
+            // Seedbox
+            NotAddTorrent => "The torrent could not be added.",
+            TorrentTooBig => "The torrent is too big or has too many files.",
+            MaxTorrent => "The maximum number of new torrents is reached.",
+            BadTorrentFile => "The torrent file is invalid.",
+            MaxTransfer => "The limit of simultaneous torrent transfers is reached.",
 
-        // Oauth2
-        [ServerError] = "The server encountered an unexpected error, please retry later.",
-        [AccessDenied] = "The user or the app does not have enough permission for this resource.",
-        [AuthorizationPending] = "The authorization request is still pending.",
-        [UnsupportedGrantType] = "The authorization grant type is not supported.",
-        [UnsupportedResponseType] = "The response type is not supported.",
-        [InvalidRequest] = "The request is missing a parameter or is otherwise malformed or invalid.",
-        [InvalidGrant] = "The refresh token is invalid or expired.",
-        [InvalidScope] = "The requested scope is invalid or malformed.",
-        [InvalidRedirectUri] = "The redirect URI is invalid.",
-        [ExpiredToken] = "The device code has expired.",
-        [UnauthorizedClient] = "The client is not authorized to use this method.",
-        [InvalidClient] = "Client authentication failed."
-    };
-
-    internal static string? Describe(string errorCode) => Descriptions.GetValueOrDefault(errorCode);
+            // Oauth2
+            ServerError => "The server encountered an unexpected error, please retry later.",
+            AccessDenied => "The user or the app does not have enough permission for this resource.",
+            AuthorizationPending => "The authorization request is still pending.",
+            UnsupportedGrantType => "The authorization grant type is not supported.",
+            UnsupportedResponseType => "The response type is not supported.",
+            InvalidRequest => "The request is missing a parameter or is otherwise malformed or invalid.",
+            InvalidGrant => "The refresh token is invalid or expired.",
+            InvalidScope => "The requested scope is invalid or malformed.",
+            InvalidRedirectUri => "The redirect URI is invalid.",
+            ExpiredToken => "The device code has expired.",
+            UnauthorizedClient => "The client is not authorized to use this method.",
+            InvalidClient => "Client authentication failed.",
+            _ => null
+        };
+    }
 }
