@@ -2,15 +2,20 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace DebridLinkSharp.Models.Downloader;
 
+/// <summary>
+/// The hosts that Debrid-Link lists: first the file hosts, then the streaming sites.
+/// </summary>
+/// <remarks>A host that is not here is read as <see cref="Unknown"/>.</remarks>
 [SuppressMessage("ReSharper", "InconsistentNaming")]
 public enum Hoster
 {
-    // No value, or a host that this version of the library does not know yet.
+    /// <summary>No value, or a host that this version of the library does not know yet.</summary>
     Unknown,
 
-    // The limits that apply to every host without an entry of its own. The API calls it _other_. It is not a host.
+    /// <summary>The limits that apply to every host without an entry of its own, <c>_other_</c> in the API. It is not a host.</summary>
     Other,
 
+#pragma warning disable CS1591 // A comment per host would only repeat its name.
     // Hoster of the type Host: the file hosts
     ClickNUpload,
     DailyUploads,
@@ -181,4 +186,5 @@ public enum Hoster
     Xtube,
     Yahoo,
     Youporn
+#pragma warning restore CS1591
 }
