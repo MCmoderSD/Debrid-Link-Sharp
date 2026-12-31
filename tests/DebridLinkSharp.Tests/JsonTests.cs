@@ -5,7 +5,6 @@ using DebridLinkSharp.Models.Downloader;
 
 namespace DebridLinkSharp.Tests;
 
-// The converters: what they refuse, and that a model can be written and read again.
 public class JsonTests
 {
     private static DebridLinkJsonContext Context => DebridLinkJsonContext.Default;
@@ -32,7 +31,6 @@ public class JsonTests
         Assert.Equal(IpVersion.IPv4, read.Settings.IpVersion);
     }
 
-    // A new value of an enum without a name for the API would come back as Unknown.
     [Fact]
     public void EveryValueOfTheEnumsSurvivesWritingAndReading()
     {
@@ -186,7 +184,6 @@ public class JsonTests
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize($$"""{"nextResetSeconds":{"value":{{seconds}} } }""", Context.DownloaderLimits));
     }
 
-    // The serializer never hands an unfinished object to a converter, so it is called directly.
     [Fact]
     public void AnUnfinishedLimitIsRejected()
     {

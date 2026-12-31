@@ -10,7 +10,6 @@ public class DownloaderApiTests
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    // 24 characters each, like the ids of the API.
     private static string[] Ids(int count) => [.. Enumerable.Range(0, count).Select(i => $"id{i:D22}")];
 
     private static string Page(string links, int page, int next) =>
@@ -192,7 +191,6 @@ public class DownloaderApiTests
         Assert.Equal([Base + "list?page=0&perPage=500&ip=1.2.3.4", Base + "list?page=1&perPage=500&ip=1.2.3.4"], handler.Requests.Select(request => request.Url));
     }
 
-    // The second page names itself, or an earlier one, as the next.
     [Theory]
     [InlineData(1)]
     [InlineData(0)]
@@ -252,7 +250,6 @@ public class DownloaderApiTests
         Assert.All(handler.Requests, request => Assert.InRange(request.Url.Length - FakeApiHandler.BaseUrl.Length, 1, 8000));
     }
 
-    // "downloader/", both ids, the comma and "/remove": 3981 makes exactly 8000 characters.
     [Theory]
     [InlineData(3981, 1)]
     [InlineData(3982, 2)]

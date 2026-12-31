@@ -3,10 +3,8 @@ using System.Text;
 
 namespace DebridLinkSharp.Tests;
 
-// What the library sent. The body is read while the request is alive, the library disposes it afterwards.
 internal sealed record SentRequest(HttpMethod Method, string Url, string? Authorization, string Accept, string? Body);
 
-// Stands in for Debrid-Link, so that no test needs the network or an API key.
 internal sealed class FakeApiHandler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> respond) : HttpMessageHandler
 {
     public const string BaseUrl = "https://debrid-link.com/api/v2/";
@@ -18,7 +16,7 @@ internal sealed class FakeApiHandler(Func<HttpRequestMessage, CancellationToken,
         return new DebridLinkClient(new HttpClient(this), "test-key", options);
     }
 
-    public static string Success(string value)
+    private static string Success(string value)
     {
         return $$"""{"success":true,"value":{{value}}}""";
     }
@@ -33,7 +31,6 @@ internal sealed class FakeApiHandler(Func<HttpRequestMessage, CancellationToken,
         return new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
     }
 
-    // One body per request, in order. A request too many fails the test instead of looping forever.
     public static FakeApiHandler Returning(params string[] bodies)
     {
         var queue = new Queue<string>(bodies);
@@ -67,7 +64,6 @@ internal sealed class FakeApiHandler(Func<HttpRequestMessage, CancellationToken,
         });
     }
 
-    // Answers a removal with the ids of its path, like the API does. failingRequest counts from 1.
     public static FakeApiHandler Removing(int failingRequest = 0)
     {
         var count = 0;
@@ -84,7 +80,6 @@ internal sealed class FakeApiHandler(Func<HttpRequestMessage, CancellationToken,
         });
     }
 
-    // The ids in the path of a removal.
     public static IEnumerable<string> IdsOf(string url)
     {
         var path = url[(BaseUrl + "downloader/").Length..^"/remove".Length];

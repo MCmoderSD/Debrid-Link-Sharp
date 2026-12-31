@@ -15,7 +15,6 @@ public class DebridLinkClientTests
         Assert.Equal(TimeSpan.FromSeconds(30), options.Timeout);
     }
 
-    // Only created: a request of these clients would go to the real API.
     [Fact]
     public void AClientCanBeCreatedWithoutAnHttpClient()
     {
