@@ -20,8 +20,6 @@ internal static class Program
         ["remove-all"] = new Example("remove-all", "Remove EVERY link of the account, after a confirmation", false, (apiKey, _) => RemoveLinksExample.RunAllAsync(apiKey)),
         ["hosts-filter"] = new Example("hosts-filter <type[,type...]>", "List the hosts of some types: host, stream, protect", true, (apiKey, types) => HostsExample.RunAsync(apiKey, types!)),
         ["limit-host"] = new Example("limit-host <hoster>", "Show the limits of one host, for example RapidGator", true, (apiKey, hoster) => LimitsExample.RunHosterAsync(apiKey, hoster!)),
-        ["client-options"] = new Example("client-options", "Create a client with options, your own HttpClient and a cancellation token", false, (apiKey, _) => ClientOptionsExample.RunAsync(apiKey)),
-        ["errors"] = new Example("errors", "Catch the exceptions from specific to general (uses an invalid key on purpose)", false, (_, _) => SpecificErrorsExample.RunAsync())
     };
 
     private static async Task<int> Main(string[] args)
