@@ -178,7 +178,7 @@ catch (DebridLinkApiException ex)
 
 ## Examples
 
-A short, runnable example lives in [examples/DebridLinkSharp.Examples](https://github.com/MCmoderSD/Debrid-Link-Sharp/tree/master/examples/DebridLinkSharp.Examples). Run it from a clone of the repository.
+Short, runnable examples live in [examples/DebridLinkSharp.Examples](https://github.com/MCmoderSD/Debrid-Link-Sharp/tree/master/examples/DebridLinkSharp.Examples). Run them from a clone of the repository.
 The API key is read from the environment variable `DEBRID_LINK_API_KEY`, so it does not end up in your shell history:
 
 ```bash
@@ -190,17 +190,35 @@ dotnet run --project examples/DebridLinkSharp.Examples -- limits
 dotnet run --project examples/DebridLinkSharp.Examples -- limits-all
 dotnet run --project examples/DebridLinkSharp.Examples -- hosts
 dotnet run --project examples/DebridLinkSharp.Examples -- remove <id[,id...]>
+dotnet run --project examples/DebridLinkSharp.Examples -- add-options https://hoster.example/file/abc <ip>
+dotnet run --project examples/DebridLinkSharp.Examples -- list-all
+dotnet run --project examples/DebridLinkSharp.Examples -- list-pages 50
+dotnet run --project examples/DebridLinkSharp.Examples -- list-ids <id[,id...]>
+dotnet run --project examples/DebridLinkSharp.Examples -- remove-all
+dotnet run --project examples/DebridLinkSharp.Examples -- hosts-filter host,stream
+dotnet run --project examples/DebridLinkSharp.Examples -- limit-host RapidGator
+dotnet run --project examples/DebridLinkSharp.Examples -- client-options
+dotnet run --project examples/DebridLinkSharp.Examples -- errors
 ```
 
-| Example      | What it shows                                                                                      |
-|--------------|----------------------------------------------------------------------------------------------------|
-| `add`        | Add a hoster link, print the direct download URL and handle the errors of the API                  |
-| `list`       | List the links of the account (first page)                                                         |
-| `account`    | Show everything Debrid-Link tells about the account, in sections, and handle the errors of the API |
-| `limits`     | Show the daily limits and how much of them is used (the hosts that the account uses right now)     |
-| `limits-all` | Show the daily limits of every host                                                                |
-| `hosts`      | List the hosts that Debrid-Link supports, with their type and status                               |
-| `remove`     | Remove links from the account by id, separated by commas                                           |
+| Example          | What it shows                                                                                                       |
+|------------------|---------------------------------------------------------------------------------------------------------------------|
+| `add`            | Add a hoster link, print the direct download URL and handle the errors of the API                                   |
+| `list`           | List the links of the account (first page)                                                                          |
+| `account`        | Show everything Debrid-Link tells about the account, in sections, and handle the errors of the API                  |
+| `limits`         | Show the daily limits and how much of them is used (the hosts that the account uses right now)                      |
+| `limits-all`     | Show the daily limits of every host                                                                                 |
+| `hosts`          | List the hosts that Debrid-Link supports, with their type and status                                                |
+| `remove`         | Remove links from the account by id, separated by commas                                                            |
+| `add-options`    | Add a link with an IP (for the CDN choice) and a file password from `DEBRID_LINK_FILE_PASSWORD`                     |
+| `list-all`       | Read every link of the account with one call (`ListAllAsync`), grouped by host                                      |
+| `list-pages`     | Read the links page by page with `page`, `perPage` and `ip`, and follow `Next`                                      |
+| `list-ids`       | Look up some links by id, to see whether they are still there or have expired                                       |
+| `remove-all`     | Remove every link of the account (`RemoveAllAsync`), after you type a confirmation                                  |
+| `hosts-filter`   | List the hosts of some types only: `host`, `stream` or `protect`                                                    |
+| `limit-host`     | Show the limits of one host with `DownloaderLimits.Get`, which falls back to the shared `Other` entry               |
+| `client-options` | Create a client with options (`BaseUrl`, `Timeout`), your own `HttpClient` and a cancellation token                 |
+| `errors`         | Catch the exceptions from the specific ones to `DebridLinkApiException` (uses an invalid key on purpose, not yours) |
 
 ## Known limits
 
