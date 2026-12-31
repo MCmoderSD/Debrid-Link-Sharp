@@ -185,7 +185,7 @@ Without an `apiKey` there, the environment variable `DEBRID_LINK_API_KEY` is use
 
 | File                    | Run buttons                             | What they show                                                                            |
 |-------------------------|-----------------------------------------|-------------------------------------------------------------------------------------------|
-| `AccountInfoExample`    | `Run`                                   | Everything Debrid-Link tells about the account, in sections                               |
+| `AccountInfoExample`    | `Run`                                   | The account in sections, without the two private links                                    |
 | `AddLinkExample`        | `Run`, `RunWithOptions`                 | Add your link and print the direct download URL, also with a file password and an IP      |
 | `ListLinksExample`      | `Run`, `RunPages`, `RunAll`, `RunByIds` | The first page, page by page, every link at once, some links by id                        |
 | `RemoveLinksExample`    | `Run`, `RunAll`                         | Add your link and remove it again, or remove **every** link at once, without asking       |
