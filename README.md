@@ -194,7 +194,7 @@ Without an `apiKey` there, the environment variable `DEBRID_LINK_API_KEY` is use
 
 ## Known limits
 
-- **Early version:** Only the endpoints of the table above are implemented so far. Other endpoints (seedbox, ...) and OAuth2 helpers (device code, refresh token) follow.
+- **Not the whole API:** Only the endpoints of the table above are implemented so far. Other endpoints (seedbox, ...) and OAuth2 helpers (device code, refresh token) follow.
 - **Network and privacy:** Every call sends your API key, and the link you add, to `debrid-link.com` over HTTPS. `BaseUrl` can be pointed at your own proxy.
 - **OAuth2 scopes:** With an OAuth2 access token instead of a private API key, the token needs the scope `get.account` for the account, and `post.downloader`, `get.downloader` and `delete.downloader` for adding, reading and removing links.
 - **Personal use:** The documentation of Debrid-Link says that the API is not meant to resell their services and that an account is for personal use.
